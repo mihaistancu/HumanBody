@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kinetica · Pose Studio</title>
+  <link rel="icon" href="./mark.svg">
+  <script type="module" crossorigin src="./assets/index-0-pFL4Yi.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CDniY8LW.css">
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="./mark.svg" alt="">Kinetica</div>
+    <span class="divider"></span><span class="studio">Pose Studio</span>
+    <div class="spacer"></div>
+    <button id="help" title="How it works"><i data-i="CircleHelp"></i><span>How it works</span></button>
+    <button id="settings" title="Model settings"><i data-i="Settings2"></i><span>Model settings</span></button>
+    <span class="divider"></span>
+    <button id="save" class="primary"><i data-i="Bookmark"></i>Save pose</button>
+  </header>
+  <main>
+    <section id="workspace" aria-label="Pose editor">
+      <div id="view"></div>
+      <div id="markers"></div>
+      <div class="top-left">
+        <div class="relative">
+          <button class="floating" id="pose" aria-expanded="false"><i data-i="PersonStanding"></i><span id="poseName">Warrior II</span><i data-i="ChevronDown"></i></button>
+          <div class="dropdown" id="poses" hidden></div>
+        </div>
+        <div class="floating history">
+          <button id="undo" title="Undo (⌘Z)"><i data-i="Undo2"></i></button>
+          <button id="redo" title="Redo (⌘⇧Z)"><i data-i="Redo2"></i></button>
+          <span class="divider"></span>
+          <button id="reset" title="Reset pose"><i data-i="RotateCcw"></i></button>
+        </div>
+      </div>
+      <div class="top-right">
+        <div class="relative">
+          <button id="layers" class="floating" aria-expanded="false" title="Anatomy layers"><i data-i="Layers"></i><span>Layers</span><i data-i="ChevronDown"></i></button>
+          <div class="dropdown" id="layerMenu" hidden></div>
+        </div>
+        <button id="expand" class="floating" title="Expand workspace"><i data-i="Maximize"></i></button>
+      </div>
+      <div id="loading"><span></span>Loading anatomy…</div>
+      <div class="toolbar floating">
+        <button id="orbit" title="Orbit model" class="active"><i data-i="Orbit"></i></button>
+        <button id="pan" title="Pan view"><i data-i="Hand"></i></button>
+        <span class="divider"></span>
+        <button id="less" title="Zoom out"><i data-i="Minus"></i></button>
+        <button id="zoom" title="Reset zoom">100%</button>
+        <button id="more" title="Zoom in"><i data-i="Plus"></i></button>
+        <span class="divider"></span>
+        <button id="fit" title="Fit model to view"><i data-i="Scan"></i></button>
+      </div>
+      <div class="perspective relative">
+        <button id="angle" title="Camera view" aria-expanded="false"><i data-i="Box"></i><span>Front</span><i data-i="ChevronDown"></i></button>
+        <div id="angleMenu" class="dropdown" hidden></div>
+      </div>
+      <div id="hint"></div>
+    </section>
+    <aside>
+      <section id="controls">
+        <div class="heading"><i data-i="ScanLine"></i><h2>Joint controls</h2><button id="handles" title="Hide joint markers"><i data-i="Eye"></i></button></div>
+        <label class="picker"><select id="joint" aria-label="Selected joint"></select><i data-i="ChevronDown"></i></label>
+        <div id="sliders"></div>
+      </section>
+      <section id="analytics">
+        <div class="heading"><i data-i="Activity"></i><h2>Muscle activation</h2><span class="badge">Live</span></div>
+        <div id="scale"><div></div><div><span>Low</span><span>Moderate</span><span>High</span></div></div>
+        <div id="rows"></div>
+        <button id="all">View all muscles<i data-i="ArrowUpRight"></i></button>
+      </section>
+      <button id="note"><i data-i="Info"></i><span>Estimates based on static loads</span></button>
+    </aside>
+  </main>
+  <dialog><div class="heading"><h2></h2><button id="close" title="Close"><i data-i="X"></i></button></div><div id="dialogBody"></div></dialog>
+  <div role="status" id="toast" hidden></div>
+</body>
+</html>
