@@ -315,7 +315,7 @@ function help(){
     <h3>Cross-checks</h3>
     <p>Our simplified solver uses the principle behind <a href="https://opensimconfluence.atlassian.net/wiki/spaces/OpenSim/pages/53089619/How+Static+Optimization+Works" target="_blank" rel="noopener">OpenSim static optimization</a>. A <a href="https://pubmed.ncbi.nlm.nih.gov/34444151/" target="_blank" rel="noopener">standing yoga study</a> found strong front-thigh involvement in Warrior II, consistent with the leading quadriceps in the default pose. The study also found a rear-knee flexion moment, whereas the simulation predicts extension. Different stances and estimated ground forces can change this result. The study measured individual muscles, so its EMG percentages cannot validate our group estimates.</p>
     <p>Shoulder actions were checked against a <a href="https://pubmed.ncbi.nlm.nih.gov/30411350/" target="_blank" rel="noopener">review of muscle moment arms</a>. All outputs are exploratory. The model has no individual calibration.</p>
-    <details><summary>Model credits and license</summary>${rig.meta.attribution}<br>Posed and recolored in Kinetica. <a href="https://github.com/robin38n/human-muscle-rig" target="_blank" rel="noopener">Source model</a> · <a href="/rig/human-muscle-rig.NOTICE.md" target="_blank">Full notice</a></details>`)
+    <details><summary>Model credits and license</summary>${rig.meta.attribution}<br>Posed and recolored in Kinetica. <a href="https://github.com/robin38n/human-muscle-rig" target="_blank" rel="noopener">Source model</a> · <a href="./rig/human-muscle-rig.NOTICE.md" target="_blank">Full notice</a></details>`)
 }
 function settings(){
   modal('Model settings',`<form><p>Change the gravitational load used for the current pose. The hand load applies equally on both sides.</p>
@@ -500,7 +500,7 @@ function setup(){
   $('#loading').remove()
 }
 async function start(){
-  const meta=await fetch('/rig/human-muscle-rig.json').then(r=>r.json())
+  const meta=await fetch('./rig/human-muscle-rig.json').then(r=>r.json())
   rig=createRig(meta)
   view=await makeView(rig,positionMarkers)
   setup()

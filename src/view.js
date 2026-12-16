@@ -25,7 +25,7 @@ export async function makeView(rig,onChange){
   controls.maxDistance=15
   controls.zoomToCursor=true
   controls.zoomSpeed=.8
-  const gltf=await new GLTFLoader().loadAsync('/rig/human-muscle-rig.glb')
+  const gltf=await new GLTFLoader().loadAsync('./rig/human-muscle-rig.glb')
   scene.add(gltf.scene)
   const {meta}=rig
   const bones={},meshes={}

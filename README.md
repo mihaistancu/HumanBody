@@ -4,7 +4,7 @@ A browser-based editor for exploring static muscle demand. Vite serves the Three
 
 ## Run locally
 
-Use Node.js 24 and run `npm ci`, then `npm run dev`. Open the URL printed by Vite. Keep the server running while using that URL. If the browser reports a refused connection, restart the server with `npm run dev` and reopen the printed URL. Run `npm run build` to generate the static site in `dist/`. Serve that directory at the root of a web origin with WebGL 2 enabled.
+Use Node.js 24 and run `npm ci`, then `npm run dev`. Open the URL printed by Vite. Keep the server running while using that URL. If the browser reports a refused connection, restart the server with `npm run dev` and reopen the printed URL. Run `npm run build` to generate the static site in `dist/`. Serve the contents of that directory over HTTPS or localhost with WebGL 2 enabled. The build uses relative asset URLs so it also works under a GitHub Pages project path such as `/HumanBody/`. Include the generated `.nojekyll` file and the complete `rig/` directory when publishing.
 
 ## Explore the model
 
