@@ -4,7 +4,7 @@ import {views} from './view.js'
 
 const held=label=>label==='Held 90 s'
 const cache=new Map()
-function miniature(rig,name,angles,view){
+export function miniature(rig,name,angles,view){
   if(cache.has(name))return cache.get(name).cloneNode(true)
   const {p,point}=rig.solve(angles)
   const forward=vec(views[view]||views.Front).normalize()

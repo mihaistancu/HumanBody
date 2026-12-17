@@ -4,13 +4,13 @@ import poseResults from './ratings.js'
 import verified from './verified-holds.json' with {type:'json'}
 import {balanceDisplay} from './balance-display.js'
 import './style.css'
-import {createElement, CircleHelp,Settings2,Bookmark,PersonStanding,ChevronDown,Undo2,Redo2,Layers,Maximize,Minimize,Orbit,Hand,Minus,Plus,Scan,Box,ScanLine,Eye,EyeOff,Activity,ArrowUpRight,Info,X,Check} from 'lucide'
-import {posePicker} from './picker.js'
+import {createElement, CircleHelp,Settings2,Bookmark,ChevronDown,Undo2,Redo2,Layers,Maximize,Minimize,Orbit,Hand,Minus,Plus,Scan,Box,ScanLine,Eye,EyeOff,Activity,ArrowUpRight,Info,X,Check} from 'lucide'
+import {miniature,posePicker} from './picker.js'
 import {activationOrder,activationPercent,activationLabel} from './activation-order.js'
 import {createRig,poses,jointNames,clamp,catalog} from './pose.js'
 import {collision,limitEdit} from './collision.js'
 import {makeView,heat,views} from './view.js'
-const icons={CircleHelp,Settings2,Bookmark,PersonStanding,ChevronDown,Undo2,Redo2,Layers,Maximize,Minimize,Orbit,Hand,Minus,Plus,Scan,Box,ScanLine,Eye,EyeOff,Activity,ArrowUpRight,Info,X,Check}
+const icons={CircleHelp,Settings2,Bookmark,ChevronDown,Undo2,Redo2,Layers,Maximize,Minimize,Orbit,Hand,Minus,Plus,Scan,Box,ScanLine,Eye,EyeOff,Activity,ArrowUpRight,Info,X,Check}
 const $=q=>document.querySelector(q)
 const icon=name=>createElement(icons[name])
 document.querySelectorAll('[data-i]').forEach(i=>i.replaceWith(icon(i.dataset.i)))
@@ -234,6 +234,7 @@ function refresh(){
   startPose()
   updateSliders()
   $('#poseName').textContent=model.name
+  $('#pose').firstElementChild.replaceWith(miniature(rig,model.name,poses[model.name]||model.angles,catalog[model.name]?.view||model.view))
   $('#undo').disabled=!undo.length
   $('#redo').disabled=!redo.length
 }

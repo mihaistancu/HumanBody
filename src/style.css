@@ -55,7 +55,7 @@ main{display:grid;grid-template-columns:1fr clamp(330px,26vw,395px);height:calc(
 #pose,#layers{padding:0 14px;gap:10px}
 #pose{font-weight:590;font-size:14px}
 #poseName{max-width:16cqw;overflow:hidden;text-overflow:ellipsis}
-#pose>svg:first-child{width:21px;height:21px;stroke-width:2;color:var(--orange)}
+#pose>svg:first-child{width:30px;height:30px;color:var(--orange)}
 #pose>svg:last-child,#layers>svg:last-child,#angle>svg:last-child{width:15px;margin-left:4px}
 #expand{width:43px}
 .toolbar{left:50%;bottom:28px;transform:translateX(-50%);gap:3px;padding:5px;height:auto;border-radius:14px;box-shadow:0 3px 12px #15181b0d,0 1px 3px #15181b08}
