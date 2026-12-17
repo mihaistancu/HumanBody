@@ -1,10 +1,10 @@
-# Kinetica · Pose Studio
+# Body
 
-[Open Kinetica](https://mihaistancu.github.io/HumanBody/) to explore simulated balance and muscle activation in a live, browser-based physics model. The simulation runs locally.
+[Open Body](https://mihaistancu.github.io/body/) to explore simulated balance and muscle activation in a live, browser-based physics model. The simulation runs locally.
 
 ## Run locally
 
-Use Node.js 24 and run `npm ci`, then `npm run dev`. Open the URL printed by Vite. Keep the server running while using that URL. If the browser reports a refused connection, restart the server with `npm run dev` and reopen the printed URL. Run `npm run build` to generate the static site in `dist/`. Serve the contents of that directory over HTTPS or localhost with WebGL 2 enabled. The build uses relative asset URLs so it also works under a GitHub Pages project path such as `/HumanBody/`. Include the generated `.nojekyll` file and the complete `rig/` directory when publishing.
+Use Node.js 24 and run `npm ci`, then `npm run dev`. Open the URL printed by Vite. Keep the server running while using that URL. If the browser reports a refused connection, restart the server with `npm run dev` and reopen the printed URL. Run `npm run build` to generate the static site in `dist/`. Serve the contents of that directory over HTTPS or localhost with WebGL 2 enabled. The build uses relative asset URLs so it also works under a GitHub Pages project path such as `/body/`. Include the generated `.nojekyll` file and the complete `rig/` directory when publishing.
 
 ## Explore the model
 

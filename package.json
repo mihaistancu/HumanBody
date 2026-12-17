@@ -50,5 +50,5 @@
     "audit:pad": "node training/arch-audit.js --pad",
     "audit:toe": "node training/arch-audit.js --toe"
   },
-  "name": "kinetica"
+  "name": "body"
 }
