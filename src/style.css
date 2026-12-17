@@ -165,3 +165,31 @@ dialog summary{cursor:pointer;color:#343537;font-weight:520}
 #poses .pose-results b{padding:10px 8px 6px}
 @media(max-width:850px){#poses{max-height:calc(54dvh - 106px)}}
 .expanded #poses{max-height:min(74dvh,630px)}
+
+#rows .row-name>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.simulating #controls h2:after{content:" · Target";font-size:12px;color:var(--muted);font-weight:500;letter-spacing:0}
+dialog .field input[type=checkbox]{width:17px;height:17px;accent-color:var(--orange)}
+#poses{width:min(380px,calc(100cqw - 32px))}
+#poses button>svg{flex:none}
+.poseStatus{margin-left:auto;white-space:nowrap;font-size:11px;font-weight:600;background:#eff1f2;color:#606973;padding:4px 7px;border-radius:6px}
+.held,.plotKey{color:#116a61}
+.drifting,.plotKey span{color:#b64019}
+.poseStatus.held{background:#e2f5ee}
+.poseStatus.drifting{background:#fff1e6}
+#balancePanel{position:absolute;top:82px;left:24px;width:210px;max-height:calc(100% - 166px);overflow:auto;padding:12px 14px;background:#fffffff5;border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 22px #1a30350d;font-size:12px;line-height:1.75;font-variant-numeric:tabular-nums;z-index:2}
+#balancePanel summary{cursor:pointer;font-weight:600}
+#balancePanel>summary{font-size:14px}
+#balancePanel summary::marker{font-size:10px;color:#778183}
+#clockTime,#plotRange{float:right;color:#66737b;font-size:11px;font-weight:500}
+.balanceContent strong{float:right;font-weight:570}
+.balanceContent>div,.balanceContent details div{display:flow-root}
+.balanceContent h3{margin:8px 0 4px;font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:#68757c}
+.balanceContent details,.readout{border-top:1px solid var(--line);margin-top:7px;padding-top:6px}
+#massPlot{display:block;width:100%;height:auto;background:#f6faf9;border-radius:8px;margin:6px 0}
+.plotKey{display:flex!important;justify-content:space-between;font-size:11px;margin-bottom:5px}
+@container(max-width:730px){#balancePanel{width:166px;left:10px;top:68px;font-size:11px;padding:8px 10px}.plotKey{font-size:10px}}
+@container(max-width:480px){#balancePanel{max-height:calc(100% - 145px);width:146px;font-size:10px}#balancePanel:not([open]){width:126px}#poses button{gap:5px}.poseStatus{font-size:10px;padding:3px 4px}}
+#saluteChoice select{display:block;width:100%;margin:3px 0 5px;padding:5px;border:1px solid var(--line);border-radius:6px;color:#175d55;background:#f3faf8;font:inherit;font-weight:600}
+#saluteChoice small,#armStats small,#armStats p{display:block;color:#54656b;font-size:11px;line-height:1.4;margin-top:6px}
+#armStats p[hidden]{display:none}
+#armStats div{display:flow-root}

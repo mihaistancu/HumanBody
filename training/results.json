@@ -1,0 +1,536 @@
+{
+  "seed": 47811,
+  "train": [
+    [
+      "Mountain",
+      "T-pose",
+      4
+    ],
+    [
+      "Mountain",
+      "Chair",
+      6
+    ],
+    [
+      "Chair",
+      "Mountain",
+      6
+    ],
+    [
+      "Mountain",
+      "Biceps curl",
+      4,
+      4
+    ],
+    [
+      "Mountain",
+      "Airplane",
+      9
+    ],
+    [
+      "Airplane",
+      "Mountain",
+      7
+    ],
+    [
+      "Mountain",
+      "Warrior II",
+      6
+    ],
+    [
+      "Warrior II",
+      "Mountain",
+      6
+    ]
+  ],
+  "demos": [
+    {
+      "from": "Mountain",
+      "to": "T-pose",
+      "load": 0,
+      "seconds": 4,
+      "effort": 3.6097028399786804,
+      "work": 29.287561604353918,
+      "assistRms": 59.90829625469161,
+      "accelRms": 0.4903687924932865,
+      "footTravel": 0.0019481037077470685,
+      "flight": 0,
+      "falls": 0,
+      "error": 0.023880812192488998
+    },
+    {
+      "from": "Mountain",
+      "to": "Chair",
+      "load": 0,
+      "seconds": 6,
+      "effort": 44.54400847622124,
+      "work": 851.544563177293,
+      "assistRms": 145.80078266302093,
+      "accelRms": 1.825658830701213,
+      "footTravel": 0.102424668128756,
+      "flight": 0,
+      "falls": 0,
+      "error": 0.032727122865322006
+    },
+    {
+      "from": "Chair",
+      "to": "Mountain",
+      "load": 0,
+      "seconds": 6,
+      "effort": 60.11115482148576,
+      "work": 1721.2657622677907,
+      "assistRms": 199.60623878163724,
+      "accelRms": 2.6151070761106054,
+      "footTravel": 0.4574178996495243,
+      "flight": 0,
+      "falls": 0,
+      "error": 0.03345963648973879
+    },
+    {
+      "from": "Mountain",
+      "to": "Biceps curl",
+      "load": 4,
+      "seconds": 4,
+      "effort": 11.369780627574604,
+      "work": 43.37058252318074,
+      "assistRms": 41.54694601439261,
+      "accelRms": 0.33207060822940687,
+      "footTravel": 0.0032139470315235216,
+      "flight": 0,
+      "falls": 0,
+      "error": 0.021410267877070285
+    },
+    {
+      "from": "Mountain",
+      "to": "Airplane",
+      "load": 0,
+      "seconds": 9,
+      "effort": 59.43826422604037,
+      "work": 220.9440187898151,
+      "assistRms": 111.52115899070242,
+      "accelRms": 0.29928707870726584,
+      "footTravel": 0.08481436115182298,
+      "flight": 0,
+      "falls": 0,
+      "error": 0.03823434091507706
+    },
+    {
+      "from": "Airplane",
+      "to": "Mountain",
+      "load": 0,
+      "seconds": 7,
+      "effort": 60.238822258570764,
+      "work": 440.2108813050685,
+      "assistRms": 137.38533354367735,
+      "accelRms": 0.5493561248398112,
+      "footTravel": 0.32228509451925236,
+      "flight": 0,
+      "falls": 0,
+      "error": 0.03452075728766175
+    },
+    {
+      "from": "Mountain",
+      "to": "Warrior II",
+      "load": 0,
+      "seconds": 6,
+      "effort": 32.88610683005317,
+      "work": 1067.0793971691326,
+      "assistRms": 118.56806184208621,
+      "accelRms": 3.3116817556365907,
+      "footTravel": 0.15843834110496358,
+      "flight": 0,
+      "falls": 0,
+      "error": 0.02526827967967747
+    },
+    {
+      "from": "Warrior II",
+      "to": "Mountain",
+      "load": 0,
+      "seconds": 6,
+      "effort": 38.20404340662456,
+      "work": 1601.0575002571957,
+      "assistRms": 153.53838878117367,
+      "accelRms": 2.2031581024511504,
+      "footTravel": 0.4159630925460848,
+      "flight": 0,
+      "falls": 0,
+      "error": 0.020796687094958584
+    }
+  ],
+  "rows": 87369,
+  "prediction": {
+    "hold": 0.00563560880720456,
+    "network": 0.004286797420506447
+  },
+  "baseline": [
+    {
+      "from": "T-pose",
+      "to": "Mountain",
+      "load": 0,
+      "seconds": 4,
+      "effort": 2.3925437936473313,
+      "work": 37.65904861509547,
+      "assistRms": 54.95818859899414,
+      "accelRms": 0.520392372098105,
+      "footTravel": 0.0020571372138685215,
+      "flight": 0,
+      "falls": 0,
+      "error": 0.021182133353804772
+    },
+    {
+      "from": "Mountain",
+      "to": "Biceps curl",
+      "load": 2,
+      "seconds": 4,
+      "effort": 6.175254340310023,
+      "work": 37.70982161970493,
+      "assistRms": 44.26573117575223,
+      "accelRms": 0.3261847980734856,
+      "footTravel": 0.0020601238785218517,
+      "flight": 0,
+      "falls": 0,
+      "error": 0.019610715180933894
+    },
+    {
+      "from": "Mountain",
+      "to": "Warrior III",
+      "load": 0,
+      "seconds": 9,
+      "effort": 49.774575176319196,
+      "work": 238.69004194347085,
+      "assistRms": 92.79006552624107,
+      "accelRms": 0.24894475891217738,
+      "footTravel": 0.08895821833842031,
+      "flight": 0,
+      "falls": 0,
+      "error": 0.05035925477332539
+    }
+  ],
+  "candidates": [
+    {
+      "blend": 0.25,
+      "safe": true,
+      "score": -0.011235321413074213,
+      "trial": [
+        {
+          "from": "T-pose",
+          "to": "Mountain",
+          "load": 0,
+          "seconds": 4,
+          "effort": 2.3877096527561212,
+          "work": 37.544862772955156,
+          "assistRms": 54.955808238820964,
+          "accelRms": 0.5205427510904119,
+          "footTravel": 0.0020536625687820644,
+          "flight": 0,
+          "falls": 0,
+          "error": 0.021182052985145722
+        },
+        {
+          "from": "Mountain",
+          "to": "Biceps curl",
+          "load": 2,
+          "seconds": 4,
+          "effort": 6.155110629611289,
+          "work": 37.63340578738602,
+          "assistRms": 44.26906531282777,
+          "accelRms": 0.32629934240189307,
+          "footTravel": 0.0020582233424830763,
+          "flight": 0,
+          "falls": 0,
+          "error": 0.01961080233621098
+        },
+        {
+          "from": "Mountain",
+          "to": "Warrior III",
+          "load": 0,
+          "seconds": 9,
+          "effort": 49.74022364062822,
+          "work": 238.26561272572522,
+          "assistRms": 92.77504687277175,
+          "accelRms": 0.24920956475048894,
+          "footTravel": 0.08853697167061872,
+          "flight": 0,
+          "falls": 0,
+          "error": 0.050360525254579624
+        }
+      ]
+    },
+    {
+      "blend": 0.5,
+      "safe": true,
+      "score": -0.0172434613104102,
+      "trial": [
+        {
+          "from": "T-pose",
+          "to": "Mountain",
+          "load": 0,
+          "seconds": 4,
+          "effort": 2.3836894152227233,
+          "work": 37.44194089704335,
+          "assistRms": 54.9536714807246,
+          "accelRms": 0.5206430078355753,
+          "footTravel": 0.0020508624221824896,
+          "flight": 0,
+          "falls": 0,
+          "error": 0.02118200187326531
+        },
+        {
+          "from": "Mountain",
+          "to": "Biceps curl",
+          "load": 2,
+          "seconds": 4,
+          "effort": 6.140885048780655,
+          "work": 37.57189267395201,
+          "assistRms": 44.270813278504264,
+          "accelRms": 0.3263698611650408,
+          "footTravel": 0.0020566599558829155,
+          "flight": 0,
+          "falls": 0,
+          "error": 0.019610877954492918
+        },
+        {
+          "from": "Mountain",
+          "to": "Warrior III",
+          "load": 0,
+          "seconds": 9,
+          "effort": 49.717215776087315,
+          "work": 237.99888915109653,
+          "assistRms": 92.76241439058508,
+          "accelRms": 0.2501173191604332,
+          "footTravel": 0.08870000200630482,
+          "flight": 0,
+          "falls": 0,
+          "error": 0.05036161489576702
+        }
+      ]
+    },
+    {
+      "blend": 0.75,
+      "safe": true,
+      "score": -0.02552873888033898,
+      "trial": [
+        {
+          "from": "T-pose",
+          "to": "Mountain",
+          "load": 0,
+          "seconds": 4,
+          "effort": 2.3803165335431724,
+          "work": 37.34949640692351,
+          "assistRms": 54.95172601125088,
+          "accelRms": 0.520695578423937,
+          "footTravel": 0.0020485859153594084,
+          "flight": 0,
+          "falls": 0,
+          "error": 0.021181967496693363
+        },
+        {
+          "from": "Mountain",
+          "to": "Biceps curl",
+          "load": 2,
+          "seconds": 4,
+          "effort": 6.13070522222293,
+          "work": 37.52336625502559,
+          "assistRms": 44.27142792380878,
+          "accelRms": 0.3264032892797934,
+          "footTravel": 0.0020553384522508443,
+          "flight": 0,
+          "falls": 0,
+          "error": 0.01961094259118164
+        },
+        {
+          "from": "Mountain",
+          "to": "Warrior III",
+          "load": 0,
+          "seconds": 9,
+          "effort": 49.703470876240004,
+          "work": 237.79068319219482,
+          "assistRms": 92.75033446890913,
+          "accelRms": 0.25002052797349983,
+          "footTravel": 0.08867771164620047,
+          "flight": 0,
+          "falls": 0,
+          "error": 0.050362173331246055
+        }
+      ]
+    }
+  ],
+  "reference": [
+    {
+      "from": "T-pose",
+      "to": "Airplane",
+      "load": 0,
+      "seconds": 11,
+      "effort": 71.97246340497884,
+      "work": 257.5342730942403,
+      "assistRms": 106.60733145633542,
+      "accelRms": 0.43292873643276836,
+      "footTravel": 0.10051303389120395,
+      "flight": 0,
+      "falls": 0,
+      "error": 0.03785680395533445
+    },
+    {
+      "from": "T-pose",
+      "to": "Chair",
+      "load": 0,
+      "seconds": 6,
+      "effort": 45.51535081216509,
+      "work": 879.5374870527801,
+      "assistRms": 147.0518337853924,
+      "accelRms": 2.0478167912581315,
+      "footTravel": 0.1018850713673686,
+      "flight": 0,
+      "falls": 0,
+      "error": 0.03270634728546378
+    },
+    {
+      "from": "Biceps curl",
+      "to": "T-pose",
+      "load": 1,
+      "seconds": 5,
+      "effort": 6.479675135755422,
+      "work": 45.209268172428565,
+      "assistRms": 60.26472990046998,
+      "accelRms": 0.41395156068178957,
+      "footTravel": 0.0022539355407634847,
+      "flight": 0,
+      "falls": 0,
+      "error": 0.02627980879977339
+    },
+    {
+      "from": "Warrior II",
+      "to": "Airplane",
+      "load": 0,
+      "seconds": 12,
+      "effort": 101.28583479392071,
+      "work": 1808.455843058422,
+      "assistRms": 144.15346514318622,
+      "accelRms": 1.5655225885714033,
+      "footTravel": 0.4667498664164273,
+      "flight": 0,
+      "falls": 0,
+      "error": 0.03785450488099762
+    },
+    {
+      "from": "Biceps curl",
+      "to": "Mountain",
+      "load": 3,
+      "seconds": 5,
+      "effort": 4.641452445815523,
+      "work": 15.493961111779072,
+      "assistRms": 49.31409794751908,
+      "accelRms": 0.29089164424243974,
+      "footTravel": 0.003192649271810348,
+      "flight": 0,
+      "falls": 0,
+      "error": 0.021968617062037142
+    },
+    {
+      "from": "Chair",
+      "to": "T-pose",
+      "load": 0,
+      "seconds": 6,
+      "effort": 57.82487886922606,
+      "work": 1617.1336920919164,
+      "assistRms": 197.11392350045213,
+      "accelRms": 2.6991074463231652,
+      "footTravel": 0.36036134740974035,
+      "flight": 0,
+      "falls": 0,
+      "error": 0.035945539479482494
+    }
+  ],
+  "heldOut": {
+    "blend": 0.75,
+    "safe": true,
+    "score": -0.0784828042688551,
+    "trial": [
+      {
+        "from": "T-pose",
+        "to": "Airplane",
+        "load": 0,
+        "seconds": 11,
+        "effort": 71.9008489548384,
+        "work": 256.1025749526046,
+        "assistRms": 106.56294419983168,
+        "accelRms": 0.4326761978053419,
+        "footTravel": 0.07928918657790712,
+        "flight": 0,
+        "falls": 0,
+        "error": 0.03785663271660739
+      },
+      {
+        "from": "T-pose",
+        "to": "Chair",
+        "load": 0,
+        "seconds": 6,
+        "effort": 44.998815917659115,
+        "work": 872.8013165539405,
+        "assistRms": 146.83018450412908,
+        "accelRms": 2.0466625102087983,
+        "footTravel": 0.10167933452409587,
+        "flight": 0,
+        "falls": 0,
+        "error": 0.03270336627273454
+      },
+      {
+        "from": "Biceps curl",
+        "to": "T-pose",
+        "load": 1,
+        "seconds": 5,
+        "effort": 6.445597549917521,
+        "work": 45.15920076037438,
+        "assistRms": 60.259077596868856,
+        "accelRms": 0.4137565502556177,
+        "footTravel": 0.002249635175713316,
+        "flight": 0,
+        "falls": 0,
+        "error": 0.026279910883507375
+      },
+      {
+        "from": "Warrior II",
+        "to": "Airplane",
+        "load": 0,
+        "seconds": 12,
+        "effort": 100.76031076075655,
+        "work": 1797.8757327164967,
+        "assistRms": 143.80711189116974,
+        "accelRms": 1.5658900185133382,
+        "footTravel": 0.4187827368919838,
+        "flight": 0,
+        "falls": 0,
+        "error": 0.03785539567428656
+      },
+      {
+        "from": "Biceps curl",
+        "to": "Mountain",
+        "load": 3,
+        "seconds": 5,
+        "effort": 4.6037975558509,
+        "work": 15.452998796115402,
+        "assistRms": 49.310236152458906,
+        "accelRms": 0.2909766873015444,
+        "footTravel": 0.0031820823427425806,
+        "flight": 0,
+        "falls": 0,
+        "error": 0.02196885313277097
+      },
+      {
+        "from": "Chair",
+        "to": "T-pose",
+        "load": 0,
+        "seconds": 6,
+        "effort": 57.22130828857845,
+        "work": 1608.1607018209272,
+        "assistRms": 196.65494116013835,
+        "accelRms": 2.696800744068603,
+        "footTravel": 0.36285862166471017,
+        "flight": 0,
+        "falls": 0,
+        "error": 0.03599596213562835
+      }
+    ]
+  },
+  "passed": true
+}

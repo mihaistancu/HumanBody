@@ -1,0 +1,159 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {trainingBody} from '../training/rollout.js'
+import {poseHold} from '../src/pose-hold.js'
+import starts from '../src/pose-starts.json' with {type:'json'}
+import results from '../src/pose-results.json' with {type:'json'}
+import {poses} from '../src/pose.js'
+
+test('Each built-in pose has a picker result',()=>{
+  assert.deepEqual(Object.keys(results),Object.keys(poses))
+})
+for(const name of ['Mountain','Chair','Upward Salute']){
+  test(name+' continues beyond the library cutoff without assistance',t=>{
+    const sim=trainingBody(name,{pad:.001})
+    t.after(()=>sim.dispose())
+    const session=poseHold(sim,name,starts[name],true,60)
+    const f=session.advance(61)
+    assert.equal(f.poseTest.seconds,61)
+    assert.equal(f.poseTest.windows.length,12)
+    assert.equal(f.analysis.assistJoint+f.analysis.assistMoment,0)
+    assert.ok(sim.time>60.99&&Number.isFinite(sim.center.y))
+    if(name==='Mountain')assert.equal(f.poseTest.driftAt,null)
+    if(name==='Upward Salute'){
+      assert.equal(f.poseTest.driftAt,null)
+      assert.equal(f.poseTest.failure,'')
+    }
+    if(name==='Chair')assert.ok(f.poseTest.failure)
+  })
+}
+
+test('Original Reverse Tabletop drifts after the old cutoff before losing height',t=>{
+  const name='Reverse Tabletop'
+  const sim=trainingBody(name,{pad:.001})
+  t.after(()=>sim.dispose())
+  const {poseTest:r}=poseHold(sim,name,starts[name],false,60,null).advance(60)
+  assert.equal(r.reason,'Body dropped')
+  assert.equal(r.windows[2].growing,true)
+  assert.ok(r.driftAt>15&&r.driftAt<16)
+  assert.ok(r.seconds>17&&r.seconds<19)
+})
+
+test('Whole-body feedback keeps both palms loaded past the original collapse',t=>{
+  const name='Reverse Tabletop'
+  const sim=trainingBody(name,{pad:.001})
+  t.after(()=>sim.dispose())
+  const session=poseHold(sim,name,starts[name],true,60)
+  const {poseTest:r,analysis:a}=session.advance(20)
+  assert.equal(r.driftAt,null)
+  assert.equal(r.failure,'')
+  assert.equal(a.assistJoint+a.assistMoment,0)
+  assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
+  for(const side of ['l','r'])assert.ok(a.sites.some(x=>x.name==='palm_'+side&&x.normal>50))
+})
+
+test('Warrior II starts on both feet and holds the library pose for 90 s',async t=>{
+  const {default:library}=await import('../src/verified-holds.json',{with:{type:'json'}})
+  const name='Warrior II',entry=library[name]
+  const {deepNeck,fingerPaths}=entry.control
+  const sim=trainingBody(name,{pad:.001,deepNeck,fingerPaths})
+  t.after(()=>sim.dispose())
+  const session=poseHold(sim,name,entry.rest,false,90,entry.control)
+  const {data,byId}=sim.directEnvironment()
+  const origin=data.xpos.slice()
+  const peaks={head:0,neck:0,direction:0,finger:0,travel:0}
+  for(let i=0;i<=900;i++){
+    const {poseTest:r,analysis:a}=session.advance(i?.1:0)
+    const {head,bend,hands,curl}=r.orientation
+    peaks.head=Math.max(peaks.head,head)
+    peaks.neck=Math.max(peaks.neck,bend)
+    peaks.direction=Math.max(peaks.direction,...hands)
+    peaks.finger=Math.max(peaks.finger,curl)
+    assert.equal(r.driftAt,null)
+    assert.equal(a.assistJoint+a.assistMoment,0)
+    for(const side of ['l','r']){
+      assert.ok(a.sites.some(x=>x.name==='foot_'+side&&x.normal>100))
+      const j=byId['hand_'+side]*3
+      peaks.travel=Math.max(peaks.travel,Math.hypot(...[0,1,2].map(k=>data.xpos[j+k]-origin[j+k])))
+    }
+  }
+  t.diagnostic(JSON.stringify(peaks))
+  assert.ok(peaks.head<1&&peaks.neck<2&&peaks.direction<4&&peaks.finger<3)
+  assert.ok(peaks.travel<.02)
+  assert.equal(session.reason,'Held 90 s')
+})
+
+test('Star holds for 90 s with balanced foot loads and steady hands',async t=>{
+  const {default:library}=await import('../src/verified-holds.json',{with:{type:'json'}})
+  const {rest,control}=library.Star
+  const sim=trainingBody('Star',{pad:.001,...control})
+  t.after(()=>sim.dispose())
+  const {axes}=sim.directEnvironment()
+  for(const [i,a] of axes.entries()){
+    const angle=rest.pose[i+7]*180/Math.PI
+    assert.ok(angle>=a.range[0]-1e-8&&angle<=a.range[1]+1e-8,a.name)
+  }
+  const session=poseHold(sim,'Star',rest,false,90,control)
+  for(let i=0;i<900;i++){
+    const {poseTest:r,analysis:a}=session.advance(.1)
+    assert.equal(r.driftAt,null)
+    assert.equal(a.assistJoint+a.assistMoment,0)
+    assert.ok(r.orientation.head<5&&Math.max(...r.orientation.hands)<6)
+    if(i<10)continue
+    const [left,right]=['l','r'].map(side=>a.sites.find(s=>s.name==='foot_'+side)?.normal)
+    assert.ok(left>300&&right>300&&Math.abs(left-right)<10)
+  }
+  assert.equal(session.reason,'Held 90 s')
+})
+
+test('Reverse Warrior accepts the reviewed neck drift only for the saved hold',async t=>{
+  const {default:library}=await import('../src/verified-holds.json',{with:{type:'json'}})
+  const {default:ratings,passed}=await import('../src/ratings.js')
+  const name='Reverse Warrior',{control,rest,alignment}=library[name]
+  assert.ok(passed(ratings[name]))
+  assert.equal(alignment.passed,false)
+  for(const accepted of [true,false]){
+    const sim=trainingBody(name,{pad:.001,...control})
+    t.after(()=>sim.dispose())
+    const session=poseHold(sim,name,rest,false,90,accepted?control:{...control,acceptedNeck:null})
+    const {poseTest:r}=session.advance(accepted?90:1)
+    if(accepted){
+      assert.equal(r.reason,'Held 90 s')
+      assert.equal(r.driftAt,null)
+      assert.ok(r.orientation.head>10)
+    }else assert.equal(r.driftAt,alignment.first)
+  }
+})
+
+test('Warrior I settles and stays supported beyond the previous late fall',async t=>{
+  const {default:library}=await import('../src/verified-holds.json',{with:{type:'json'}})
+  const name='Warrior I',{rest,control}=library[name]
+  const sim=trainingBody(name,{pad:.001,...control})
+  t.after(()=>sim.dispose())
+  const session=poseHold(sim,name,rest,true,90,control)
+  const {data,axes,byId}=sim.directEnvironment()
+  const origin=data.xpos.slice(),hip=7+axes.findIndex(a=>a.name==='thigh_r_rotation')
+  let slip=0,arm=0,head=0,peak=0
+  const high=new Map()
+  for(let i=1;i<=1100;i++){
+    const {poseTest:r,analysis:a}=session.advance(.1)
+    assert.equal(r.driftAt,null)
+    assert.equal(r.failure,'')
+    assert.equal(a.assistJoint+a.assistMoment,0)
+    for(const side of ['r','l']){
+      const k=3*byId['foot_'+side]
+      slip=Math.max(slip,Math.hypot(data.xpos[k]-origin[k],data.xpos[k+2]-origin[k+2]))
+      assert.ok(a.sites.some(x=>x.name==='foot_'+side&&x.normal>100))
+    }
+    for(const m of a.rows)if(m.value>.95)high.set(m.ids[0],(high.get(m.ids[0])||0)+1)
+    arm=Math.max(arm,...r.orientation.rotation.map(Math.abs))
+    head=Math.max(head,r.orientation.head)
+    if(i>800){
+      peak=Math.max(peak,r.sway)
+      assert.ok(Math.abs(data.qpos[hip]-rest.pose[hip])<.01)
+      assert.ok(r.sway<.001)
+    }
+  }
+  assert.ok(slip<.005&&head<5)
+  t.diagnostic(JSON.stringify({slip,arm,head,peak,high:[...high.values()].filter(n=>n>550).length}))
+})

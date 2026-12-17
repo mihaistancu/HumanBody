@@ -1,6 +1,6 @@
 # Kinetica · Pose Studio
 
-A browser-based editor for exploring static muscle demand. Vite serves the Three.js app and its local model, fonts and icons. No external API or account is required.
+[Open Kinetica](https://mihaistancu.github.io/HumanBody/) to explore simulated balance and muscle activation in a live, browser-based physics model. The simulation runs locally.
 
 ## Run locally
 
@@ -8,13 +8,37 @@ Use Node.js 24 and run `npm ci`, then `npm run dev`. Open the URL printed by Vit
 
 ## Explore the model
 
-- Start in Warrior II. Select a white marker and drag up or right to increase its main angle. Drag down or left to decrease it. The joint selector and sliders provide access to additional axes. The eye hides markers.
+- Start in Mountain. Use the eye beside **Joint controls** to show joint markers. Drag a marker or use the joint selector and sliders to edit a target.
+- **Model settings → Show all poses** includes all 125 presets, their hold results and any poses saved in this browser. The public site defaults to the 33 presets with recorded 90-second holds.
+- **Model settings → Show balance panel** displays live drift, sway and support readings. Both settings default to on during development. Your browser remembers each choice.
 - Drag the background to orbit. Switch to the hand tool to pan. Scroll to zoom. Click a visible structure for its name. Hover over a ranked group to see it through the surrounding tissue.
 - Sliders and joint handles stop at contact. A message identifies the two parts involved. Move away from contact or adjust another joint to continue. A saved pose that fails the current collision check stays in storage and cannot replace the current pose.
 - Use **Layers → Fade inactive tissue** to see deeper active muscles. By default, groups at or above 5% stay opaque and the outer layer of remaining tissue is blended at 38% opacity. Change either setting or disable fading. The skeleton has its own visibility switch. Gray can mean low demand or tissue outside the calculation.
 - Change body mass or add equal hand weights under Model settings. Try a biceps curl with 0 kg and then 5 kg in each hand.
 - Search the pose menu by English name, Sanskrit name or alias such as “Warrior 2”. Filter by category and use the arrow keys to browse. Save pose stores angles and loads in this browser.
-- Selecting another pose animates from the current position. The camera keeps your angle, zoom and pan throughout the movement. Use **Fit model to view** to recenter after a close-up. Pick a different destination during movement to redirect it, or grab a joint or slider to take over. The system’s reduced motion setting makes changes instantaneous.
+- Selecting a pose starts a new hold. Use **Fit model to view** to recenter after a close-up.
+
+## Physics mode (experimental)
+
+Click a muscle to inspect activation, tension, change in length and estimated stress. Low, Moderate and High divide the simulated activation scale into thirds. These are display labels, not measurements of human effort.
+
+The [hold controller](src/pose-hold.js) runs with assistance disabled. A recorded hold describes a finite simulation under reference conditions. A pose may still drift later or fail after edits.
+
+- **Model settings** changes gravitational acceleration and friction. Optional yielding increases the passive rest length under sustained stretch until reset. Changing mass or hand weights rebuilds the body at the requested pose and clears momentum and permanent set.
+
+[MuJoCo](https://github.com/google-deepmind/mujoco) runs locally through WebAssembly. The [body model](src/physical-model.js) has a free pelvis, articulated segments, inertial loads at each hand, joint limits, convex floor contact shapes sampled from the skin and spheres for self-contact. Contact geometry approximates the rendered surface. Neighboring segments share tissue and are excluded from some collision pairs. Small gaps, sliding and intersections remain possible.
+
+The [transition controller](src/goals.js) is retained for experiments. The public pose picker starts each hold independently.
+
+[Muscle recruitment](src/muscle-drive.js) uses the instantaneous moment arms of 200 tensile paths through the rig’s attachment and intermediate points. A bounded least-squares solve distributes requested torque over paths. Activation builds and decays over time. Length, speed, elasticity and optional plastic set affect the tension applied back to the bones. The color map shows activation, excluding passive force and assist motors. Nominal stress is tension divided by estimated mean area (resting mesh volume divided by reference path length) where available. The visible tissue follows the skeleton through skinning. The model has no volumetric tissue deformation or detailed contact between muscle fibers. Strength, inertia and material parameters are illustrative. These estimates have no clinical validation.
+
+## Neural prediction experiments
+
+The experimental neural predictor is available in the training code. The current interface uses the pose hold controller.
+
+See the [training plan, metrics and limitations](training/README.md). Run `npm run train` to regenerate the weights, then `npm run audit:motion` for six separate comparisons.
+
+## Earlier Guided mode experiments (outside the current interface)
 
 The [motion planner](src/motion.js) checks for self-contact and shifts weight between supports. The [step planner](src/steps.js) sets fixed floor targets for heels, forefeet and palms. It can use the hands to support a wide step, or route through Mountain or Downward-Facing Dog. A foot can roll about a planted point. An [inverse kinematics solver](src/plant.js) adjusts the joints to meet the targets while keeping the center of mass over the supports. [Floor placement](src/floor.js) samples the visible anatomy to keep the figure grounded.
 
@@ -26,7 +50,7 @@ The [library](src/library.js) includes the 92 posture entries from the [Yoga Jou
 
 Poses are hand-authored joint configurations. The list supplies names and a scope for coverage. Some angles for plank, bridge, splits, downward dog and handstand use the rig's CC BY example motion data as a starting point. The rig cannot reproduce every extreme range, grip or leg crossing. In particular, advanced binds, Lotus, arm balances and inversions can show gaps, tissue overlap or imperfect floor contact.
 
-## What is calculated
+## Guided calculations
 
 The library provides angles to [pose.js](src/pose.js). The solver receives the posed joint transforms and loads. It never uses the preset name or the model's example activation annotations.
 
@@ -44,7 +68,9 @@ The model assumes static floor-supported holds. Arbitrary joint edits may allow 
 
 ## Checks and reference points
 
-Run `npm test` for floor contact, palm support, weight transfer, load conservation, a shoulder lever-arm calculation, left/right mirroring, saturation, angle sensitivity and unsupported stance checks. With the development server running, run `node check.mjs` for browser tests. Set `CHROMIUM_PATH` to a compatible executable or install the Playwright browser with `npx playwright install chromium`. The checks write screenshots to `test-results/`.
+Run `npm test` for free fall, zero gravity, unassisted actuation, frame-rate independence, contact forces, friction, plastic set, floor contact, palm support, weight transfer, load conservation, a shoulder lever-arm calculation, left/right mirroring, saturation, angle sensitivity and unsupported stance checks. With the development server running, run `node check.mjs` for browser tests. Set `CHROMIUM_PATH` to a compatible executable or install the Playwright browser with `npx playwright install chromium`. The checks write screenshots to `test-results/`.
+
+The following comparisons concern the Guided calculation only.
 
 - [OpenSim static optimization](https://opensimconfluence.atlassian.net/wiki/spaces/OpenSim/pages/53089619/How+Static+Optimization+Works) describes the general method. Kinetica uses a simplified independent-axis implementation. It does not run OpenSim.
 - [Standing yoga biomechanics, Tables 1 and 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC8391656/) provides an external comparison. The default Warrior II simulation gives greater quadriceps demand on the lead side, consistent with the direction of the vastus lateralis EMG difference. It predicts extension at the rear knee where the study reports flexion. It also underestimates the contrast in knee extension demand between Chair and Warrior II. Results are sensitive to assumed contact forces and pose geometry. There is no quantitative validation against EMG.

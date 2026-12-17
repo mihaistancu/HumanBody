@@ -1,0 +1,38 @@
+[
+  {
+    "arch": false,
+    "hallux": false,
+    "seconds": 10.8,
+    "reason": "Support lost",
+    "maxArch": 0,
+    "maxSplit": 0,
+    "maxLoad": 0
+  },
+  {
+    "arch": false,
+    "hallux": true,
+    "seconds": 4,
+    "reason": "Balance lost",
+    "maxArch": 0,
+    "maxSplit": 15.406041422240824,
+    "maxLoad": 31.393842807431074
+  },
+  {
+    "arch": true,
+    "hallux": false,
+    "seconds": 2.08,
+    "reason": "Support lost",
+    "maxArch": 4.304396407201567,
+    "maxSplit": 0,
+    "maxLoad": 0
+  },
+  {
+    "arch": true,
+    "hallux": true,
+    "seconds": 2.12,
+    "reason": "Support lost",
+    "maxArch": 4.303764533343644,
+    "maxSplit": 14.741612515153838,
+    "maxLoad": 34.86712944379887
+  }
+]

@@ -1,13 +1,16 @@
+import {poseHold,poseSettings,bodyPoses} from './pose-hold.js'
+import starts from './pose-starts.json' with {type:'json'}
+import poseResults from './ratings.js'
+import verified from './verified-holds.json' with {type:'json'}
+import {balanceDisplay} from './balance-display.js'
 import './style.css'
-import {createElement, CircleHelp,Settings2,Bookmark,PersonStanding,ChevronDown,Undo2,Redo2,RotateCcw,Layers,Maximize,Minimize,Orbit,Hand,Minus,Plus,Scan,Box,ScanLine,Eye,EyeOff,Activity,ArrowUpRight,Info,X,Check} from 'lucide'
+import {createElement, CircleHelp,Settings2,Bookmark,PersonStanding,ChevronDown,Undo2,Redo2,Layers,Maximize,Minimize,Orbit,Hand,Minus,Plus,Scan,Box,ScanLine,Eye,EyeOff,Activity,ArrowUpRight,Info,X,Check} from 'lucide'
 import {posePicker} from './picker.js'
+import {activationOrder,activationPercent,activationLabel} from './activation-order.js'
 import {createRig,poses,jointNames,clamp,catalog} from './pose.js'
-import {estimate} from './mechanics.js'
-import {grounded} from './balance.js'
-import {playback} from './motion.js'
 import {collision,limitEdit} from './collision.js'
 import {makeView,heat,views} from './view.js'
-const icons={CircleHelp,Settings2,Bookmark,PersonStanding,ChevronDown,Undo2,Redo2,RotateCcw,Layers,Maximize,Minimize,Orbit,Hand,Minus,Plus,Scan,Box,ScanLine,Eye,EyeOff,Activity,ArrowUpRight,Info,X,Check}
+const icons={CircleHelp,Settings2,Bookmark,PersonStanding,ChevronDown,Undo2,Redo2,Layers,Maximize,Minimize,Orbit,Hand,Minus,Plus,Scan,Box,ScanLine,Eye,EyeOff,Activity,ArrowUpRight,Info,X,Check}
 const $=q=>document.querySelector(q)
 const icon=name=>createElement(icons[name])
 document.querySelectorAll('[data-i]').forEach(i=>i.replaceWith(icon(i.dataset.i)))
@@ -25,89 +28,76 @@ function toast(message){
   clearTimeout(timer)
   timer=setTimeout(()=>$('#toast').hidden=true,2400)
 }
-let rig,view,analysis,angle='Front',selected='shin_l',showHandles=true
+let rig,view,analysis,angle='Front',selected='shin_l'
 let saved={}
 try {saved=JSON.parse(localStorage.getItem('kinetica-poses')||'{}')}catch{}
 const fresh=(name)=>({name,angles:structuredClone(poses[name]),kg:70,load:0})
-let model=fresh('Warrior II')
+let model=fresh(location.hash==='#salute'?'Upward Salute':'Mountain')
 const markers={},undo=[],redo=[]
 const remember=()=>{
   undo.push(structuredClone(model))
   if(undo.length>80)undo.shift()
   redo.length=0
 }
-// History stores the requested poses. Intermediate angles are temporary,
-// so a second selection can start from the body currently on screen.
-let motion=null
-function displayedAngles(){
-  return motion?.angles??model.angles
+let physics,createSimulation,previous,actualAngles,live,paintBalance
+const environment={assist:false,gravity:9.81,friction:.9,plasticity:false}
+
+let rankMuscles,displayRows
+function tickPhysics(now){
+  const dt=previous==null?0:Math.min(60,now-previous)/1000
+  previous=now
+  const frame=live.advance(dt)
+  analysis=frame.analysis
+  actualAngles=frame.angles
+  view.apply(frame.state,analysis,true,frame.position)
+  paintBalance(frame,physics.sim.center)
+  rankMuscles??=activationOrder(analysis.rows)
+  displayRows=rankMuscles()
+  renderRows($('#rows'),displayRows.slice(0,5))
+  if(dialog.open&&$('#matches'))$('#dialogBody input').oninput()
+  $('#note span').textContent='Muscles only · Floor force '+Math.round(analysis.total)+' N'
+  view.nextFrame(tickPhysics)
 }
-function cancelMotion(){
-  view.nextFrame(null)
-  motion?.worker?.terminate()
-  motion=null
-  $('#view').removeAttribute('aria-busy')
+
+function startPose(changeControl=false){
+  const standard=poses[model.name]&&model.kg===70&&model.load===0&&environment.gravity===9.81&&
+    environment.friction===.9&&!environment.plasticity&&JSON.stringify(model.angles)===JSON.stringify(poses[model.name])
+  const name=standard?model.name:null
+  const salute=name==='Upward Salute'
+  const record=verified[name]
+  const coordinated=bodyPoses.has(name)||record?.control?.body
+  const selector=$('#armMode')
+  $('#saluteChoice').hidden=!salute&&!coordinated
+  if(!changeControl){
+    selector.replaceChildren(new Option((salute?'Hand feedback':'Whole body')+(' · '+(record?.duration??(record?90:60))+' s'),'feedback'),
+      new Option(salute?'Original · 3.40 s':record?.before?'Original · '+record.before.toFixed(2)+' s':'Original','original'))
+  }
+  $('#armStats').hidden=!salute&&name!=='Reverse Tabletop'
+  $('#reverseInfo').hidden=name!=='Reverse Tabletop'
+  const original=selector.value==='original'
+  const next=createSimulation(model,environment,null,{pad:.001,library:true,bilateral:!original&&record?.control?.bilateral,
+    deepNeck:!original&&record?.control?.deepNeck,fingerPaths:!original&&record?.control?.fingerPaths})
+  const start=standard?(!original&&record?.rest||starts[name]):null
+  $('#controlNote').textContent=name==='Warrior I'?(original?'Original loses balance after 0.46 s.':'Held through 110 s with ankle and foot pressure feedback. Upper arms turned up to 25.4°.'):record?.control?.acceptedNeck?(original?'Original loses balance after 0.28 s.':'Accepted 90 s hold. The head turned 10.8° and a neck joint reached its limit.'):record?.control?.fingerPaths?'Whole body tracks head and hand direction with estimated deep neck and finger tendon paths. Original uses the previous anatomy.':record?.control?.bilateral?'Matched contact shapes and muscle feedback. Original uses the previous contact shapes.':record?.rest?'The new start also adjusts joint angles and muscle tension.':'Same muscles and starting pose. Changing control restarts the hold.'
+  const nextLive=poseHold(next.sim,name,start,true,record?.duration??(record?90:60),original?null:record?.control??poseSettings(name))
+  physics?.sim.dispose()
+  physics=next
+  rankMuscles=null
+  live=nextLive
+  paintBalance=balanceDisplay(physics.sim.center,standard?poseResults[name]:null)
+  previous=null
+  tickPhysics(performance.now())
 }
-function takeControl(){
-  if(!motion)return
-  model.angles=structuredClone(motion.angles)
-  cancelMotion()
-  refresh()
-}
+$('#armMode').onchange=()=>startPose(true)
 function switchPose(next){
-  const from={...model,angles:displayedAngles()}
-  cancelMotion()
   model=next
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){
-    refresh()
-    return
-  }
-  $('#view').setAttribute('aria-busy','true')
-  const worker=new Worker(new URL('./planner.worker.js',import.meta.url),{type:'module'})
-  const pending=motion={angles:from.angles,worker}
   refresh()
-  worker.onmessage=({data})=>{
-    if(motion!==pending)return
-    worker.terminate()
-    pending.worker=null
-    if(!data?.length){
-      model=from
-      cancelMotion()
-      refresh()
-      toast('No continuous path found. Kept the starting position.')
-      return
-    }
-    const frames=data
-    const path=playback(rig,frames)
-    const position=view.routeOrigin()
-    let previous,elapsed=0
-    function tick(now){
-      // Dropped frames slow the movement instead of skipping a weight shift.
-      elapsed+=Math.min(50,now-(previous??now))
-      previous=now
-      const t=Math.min(1,elapsed/path.duration)
-      const frame=path.sample(t)
-      if(t===1)cancelMotion()
-      else motion.angles=frame.angles
-      refresh(false,true,position(frame))
-      if(motion)view.nextFrame(tick)
-    }
-    view.nextFrame(tick)
-  }
-  worker.onerror=()=>{
-    if(motion!==pending)return
-    model=from
-    cancelMotion()
-    refresh()
-    toast('Could not plan this movement. Kept the last position.')
-  }
-  worker.postMessage({meta:rig.meta,from,to:next})
 }
 function travel(from,to){
   if(!from.length)return
   to.push(model)
   const next=from.pop()
-  if(motion||model.name!==next.name)switchPose(next)
+  if(model.name!==next.name)switchPose(next)
   else{
     model=next
     refresh()
@@ -120,10 +110,9 @@ function select(id){
   view.draw()
 }
 function locationFor(d){return d==='supination'?selected.replace('hand','radius'):selected}
-function read(d){return displayedAngles()[locationFor(d)]?.[d]||0}
+function read(d){return model.angles[locationFor(d)]?.[d]||0}
 let newEdit=true
 function change(d,v){
-  takeControl()
   const [min,max]=rig.ranges(selected)[d]
   const joint=locationFor(d)
   const {value,hit}=limitEdit(rig,model.angles,joint,d,clamp(Math.round(v),min,max))
@@ -146,7 +135,7 @@ function buildSliders(){
     const line=document.createElement('div')
     line.innerHTML='<label class="field" for="'+d+'">'+labels[d]+'<output></output></label><input id="'+d+'" type="range" min="'+min+'" max="'+max+'"><div class="bounds"><span>'+min+'°</span><span>'+max+'°</span></div>'
     const input=line.querySelector('input')
-    input.onpointerdown=()=>{takeControl();newEdit=true}
+    input.onpointerdown=()=>{newEdit=true}
     input.onkeydown=e=>{if(!e.repeat&&['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','Home','End','PageUp','PageDown'].includes(e.key))newEdit=true}
     input.oninput=()=>change(d,+input.value)
     sliders.append(line)
@@ -177,7 +166,6 @@ function setupMarkers(){
     markers[id]=b
     let start
     b.onpointerdown=e=>{
-      takeControl()
       select(id)
       b.setPointerCapture(e.pointerId)
       const d=primaryAxis(id)
@@ -209,7 +197,7 @@ function positionMarkers(project,zoom,name){
     b.classList.toggle('flip',x>w-(w>515?155:95))
     if(selected===id){
       if(!b.firstChild)b.innerHTML='<span>'+jointNames[id]+'<b></b></span>'
-      b.querySelector('b').textContent=Math.round(read(primaryAxis(id)))+'°'
+      b.querySelector('b').textContent=Math.round((physics?actualAngles?.[id]?.[primaryAxis(id)]:undefined)??read(primaryAxis(id)))+'°'
     }else if(b.firstChild)b.replaceChildren()
   }
 }
@@ -224,11 +212,11 @@ function renderRows(el,rows){
       b=button('',()=>muscleDetail(b.row))
       b.className='muscle'
       b.innerHTML='<div class="row-name"><span></span><small></small><strong></strong></div><div class="track"><div></div></div>'
-      b.onmouseenter=()=>{if(!motion&&!dialog.open)view.paint(b.row.ids)}
+      b.onmouseenter=()=>{if(!dialog.open)view.paint(b.row.ids)}
       b.onmouseleave=()=>view.paint()
       el.append(b)
     }
-    const percent=Math.round(row.value*100)
+    const percent=activationPercent(row)
     if(b.row?.name!==row.name||b.row?.side!==row.side){
       b.querySelector('span').textContent=row.name
       const side=b.querySelector('small')
@@ -236,29 +224,18 @@ function renderRows(el,rows){
       side.textContent=row.side.toUpperCase()
     }
     b.row=row
-    b.querySelector('strong').textContent=percent+'%'
+    b.querySelector('strong').textContent=activationLabel(row)
     const bar=b.querySelector('.track>div')
     bar.style.width=percent+'%'
     bar.style.background='rgb('+heat(row.value)+')'
   })
 }
-function refresh(fit=false,moving=false,position){
-  const frame=grounded(rig,displayedAngles(),model.kg,model.load)
-  const state=frame.state
-  if(motion)motion.angles=frame.angles
-  analysis=estimate(rig,state,model.kg,model.load)
-  view.apply(state,analysis,moving||!fit,position)
-  if(fit)view.fit('Front')
+function refresh(){
+  startPose()
   updateSliders()
-  renderRows($('#rows'),analysis.rows.slice(0,5))
-  if(dialog.open&&$('#matches'))$('#dialogBody input').oninput()
   $('#poseName').textContent=model.name
   $('#undo').disabled=!undo.length
   $('#redo').disabled=!redo.length
-  const warning=analysis.unbalanced?'Balance outside estimated support':analysis.residual>.05?'Demand exceeds modeled strength':analysis.floating?'Single-foot support assumed':''
-  $('#note').classList.toggle('warn',!!warning)
-  const message=motion?.worker?'Planning weight transfer…':motion?'Balancing · '+analysis.sites.filter((s,i)=>analysis.reactions[i].y>analysis.weight*.01).map(s=>s.name.replace('_l',' L').replace('_r',' R')).join(' + '):'Estimates based on static loads'
-  $('#note span').textContent=motion?.worker?message:warning||message
 }
 const dialog=$('dialog')
 function modal(title,html){
@@ -271,70 +248,96 @@ function modal(title,html){
 }
 function muscleDetail(row){
   view.paint()
-  const body=modal(row.name+(row.side?' · '+(row.side==='l'?'Left':'Right'):''),
-    '<p><b>'+Math.round(row.value*100)+'% estimated activation</b> under the current static load. This is the fraction of assumed group capacity used by the solver.</p><h3>Included structures</h3>')
-  const list=document.createElement('ul')
-  for(const id of row.ids){
-    const st=rig.meta.structures.find(s=>s.id===id)
-    if(!st)continue
-    const li=document.createElement('li')
-    li.textContent=st.names.en
-    list.append(li)
+  if(physics){
+    modal(row.name+' · '+row.side.toUpperCase(),`
+      <p><b>${activationLabel(row)} simulated activation</b></p>
+      <p>Tension · ${row.force.toFixed(1)} N<br>Length change from rest · ${((row.lengthChange||0)*100).toFixed(1)}%<br>Permanent set · ${(row.set*100).toFixed(2)}%</p>
+      ${row.stress!=null?`<p>Nominal stress · ${(row.stress/1000).toFixed(1)} kPa<br>Estimated mean area · ${(row.area*10000).toFixed(2)} cm²</p>
+        <p>Stress divides tension by the approximate average area of the resting mesh. It cannot resolve local tissue stresses.</p>`:''}
+      <p>Values at selection. Tension includes elastic pull and active contraction. Force limits and resting lengths are approximate.</p>`)
+    return
   }
-  body.append(list,button('View all muscles',showAll))
 }
 function showAll(){
-  const body=modal('Muscle activation','<p>Estimated demand by muscle group and body side. Groups below 0.5% round to zero. Only modeled actions are listed.</p><input type="search" placeholder="Search muscle groups" aria-label="Search muscle groups"><div id="matches"></div>')
+  const body=modal('Muscle activation','<p>Activation of individual simulated muscle paths. Select one to inspect tension and stretch.</p><input type="search" placeholder="Search muscles" aria-label="Search muscles"><div id="matches"></div>')
   const input=body.querySelector('input')
   input.oninput=()=>{
-    const rows=analysis.rows.filter(row=>row.name.toLowerCase().includes(input.value.toLowerCase()))
+    const rows=displayRows.filter(row=>row.name.toLowerCase().includes(input.value.toLowerCase()))
     renderRows($('#matches'),rows)
     if(!rows.length)$('#matches').textContent='No matching groups'
   }
   input.oninput()
 }
 function help(){
-  const {unbalanced,residual,sites,reactions,weight}=analysis
-  const support=sites.map(({name},i)=>{
-    const pct=Math.round(reactions[i].y*100/weight)
-    const label=name.replace(/_l$/,' (L)').replace(/_r$/,' (R)')
-    return pct?label+' '+pct+'%':''
-  }).filter(Boolean).join(', ')
-  modal('How it works',`
-    <p>Select a joint on the figure and drag up or right to increase its main angle. Use the sliders for finer adjustments. Drag the background to orbit, scroll to zoom, or choose the hand to pan. Click anatomy to identify it.</p>
-    <p>Open Layers to fade inactive tissue. Set the minimum activation that stays opaque and adjust the opacity of surrounding muscles and connective tissue. Hover over a ranked group to focus on it.</p>
-    <p>The pose library covers the <a href="https://www.yogajournal.com/pose-finder/pose-finder?scope=anon" target="_blank" rel="noopener">Yoga Journal A–Z guide</a> plus variations. Poses are approximate static illustrations. Joint edits stop when body parts touch. Move away from contact or adjust another joint to continue. The checks use rounded shapes fitted to the body, so small gaps or overlaps can remain around joints and individual fingers or toes.</p>
-    <p>Your camera stays fixed when you switch poses. Use Fit model to view to recenter the figure. The model shifts weight over planted hands and feet, lifting each limb to reposition it. A foot can roll about its heel or forefoot. The planner uses intermediate positions to release a bind or change support. If a continuous route is unavailable, the figure stays at the start.</p>
-    <p>Each frame estimates muscle demand as a static hold. Floor contacts are approximate and the assumed coefficient of friction is 0.65. The calculation omits momentum and acceleration.</p>
-    <h3>From pose to load</h3>
-    <p>For a static hold, Kinetica computes gravity on 16 body segments and any hand weights. It estimates support forces from the center of mass and body parts near the floor, then calculates joint moments from force and lever arm.</p>
-    <p>For each modeled axis we minimize the sum of squared activations needed to balance that moment, using illustrative group strengths. For a group acting on multiple axes we display the highest estimated demand. The percentages are estimates of capacity, not measured EMG. Gray includes unmodeled tissue.</p>
-    <h3>Current load check</h3>
-    <p>${model.kg} kg body mass · ${model.load} kg per hand<br>Estimated support · ${support}<br>Unmet moment on the most strained axis · ${residual.toFixed(1)} N·m</p>
-    <p>${unbalanced?'The center of mass falls outside the estimated support area. This pose may require extra support. Interpret results with caution.':'The projected center of mass is within the approximate support area.'} Floor poses use approximate contact points and vertical reactions. Walls, hand-to-foot pulls and other contacts between body parts are omitted. Ground friction, contact points and forces are estimates. The model omits inertia, passive tissue forces, co-contraction and some rotation axes. It cannot verify balance or injury risk.</p>
-    <h3>Cross-checks</h3>
-    <p>Our simplified solver uses the principle behind <a href="https://opensimconfluence.atlassian.net/wiki/spaces/OpenSim/pages/53089619/How+Static+Optimization+Works" target="_blank" rel="noopener">OpenSim static optimization</a>. A <a href="https://pubmed.ncbi.nlm.nih.gov/34444151/" target="_blank" rel="noopener">standing yoga study</a> found strong front-thigh involvement in Warrior II, consistent with the leading quadriceps in the default pose. The study also found a rear-knee flexion moment, whereas the simulation predicts extension. Different stances and estimated ground forces can change this result. The study measured individual muscles, so its EMG percentages cannot validate our group estimates.</p>
-    <p>Shoulder actions were checked against a <a href="https://pubmed.ncbi.nlm.nih.gov/30411350/" target="_blank" rel="noopener">review of muscle moment arms</a>. All outputs are exploratory. The model has no individual calibration.</p>
-    <details><summary>Model credits and license</summary>${rig.meta.attribution}<br>Posed and recolored in Kinetica. <a href="https://github.com/robin38n/human-muscle-rig" target="_blank" rel="noopener">Source model</a> · <a href="./rig/human-muscle-rig.NOTICE.md" target="_blank">Full notice</a></details>`)
+  modal('Live balance',`
+    <p>Each selection starts the pose under gravity, with muscle feedback and no external assistance. Select the same pose again to watch from the start. The simulation continues after posture drift or a fall.</p>
+    <h3>Reading the chart</h3>
+    <p>The orange dot tracks the horizontal projection of the center of mass from above. Forward points up. The green ring marks the starting point. The scale expands as the body moves. Support measures distance outside the area connecting the loaded contact centers.</p>
+    <h3>Muscle feedback</h3>
+    <p>Whole body uses gravity, motion, contact and joint-limit reactions, muscle stretch and hand position to update muscle commands together. Original replays the previous controller. Both use the same starting pose and muscle properties. Library results refer to the default controller.</p>
+    <p>Near maximum counts muscle paths above 95% activation right now. Sustained high activation calls for review. The model has no fatigue and its strength estimates are approximate.</p>
+    <h3>Library results</h3>
+    <p>✓ Held means the simulation kept its posture and support for the indicated 60 or 90 seconds, settled by the final second and showed no sustained growth in drift over the last 15 seconds. Other poses are marked with a warning. The reference uses 70 kg, no weights, gravity of 9.81 m/s² and friction of 0.9. Edits and changed settings start a new simulation.</p>
+    <p>Posture drift records the first time any tracked point moves 10 cm from its target or the root mean square error reaches 5 cm, relative to the pelvis. A drop in height, sustained loss of contact or sustained movement outside the support area is reported separately.</p>
+    <p>Muscle force limits, joint mechanics and contacts are approximate. These results describe the simulated body and cannot establish what a person can hold.</p>`)
 }
+const balancePanel=$('#balancePanel')
+const preferenceKey=name=>'kinetica-'+name+'-'+import.meta.env.MODE
+function readPreference(name){
+  try {
+    const value=localStorage.getItem(preferenceKey(name))
+    if(value!==null)return value==='true'
+  }catch{}
+  return import.meta.env.DEV
+}
+function savePreference(name,value){
+  try {localStorage.setItem(preferenceKey(name),String(value))}catch{}
+}
+let showAllPoses=readPreference('all-poses')
 function settings(){
   modal('Model settings',`<form><p>Change the gravitational load used for the current pose. The hand load applies equally on both sides.</p>
     <label class="field">Body mass (kg)<input name="mass" type="number" step="0.5" min="25" max="220" required value="${model.kg}"></label>
     <label class="field">Load per hand (kg)<input name="load" type="number" step="0.5" min="0" max="50" required value="${model.load}"></label>
+    <section id="simulation-options">
+      <h3>Live physics</h3>
+      <label class="field">Gravity (m/s²)<input name="gravity" type="number" step=".01" min="0" max="25" required value="${environment.gravity}"></label>
+      <label class="field">Friction coefficient<input name="friction" type="number" step=".01" min=".01" max="2" required value="${environment.friction}"></label>
+      <label class="field">Allow passive yielding<input name="plasticity" type="checkbox" ${environment.plasticity?'checked':''}></label>
+      <p>Large stretches can lengthen the passive rest state until reset. This experimental material rule does not model injury. Changing mass restarts the simulation.</p></section>
+    <label class="field">Show balance panel<input name="showBalance" type="checkbox" ${balancePanel.hidden?'':'checked'}></label>
+    <label class="field">Show all poses<input name="allPoses" type="checkbox" ${showAllPoses?'checked':''}></label>
+    <p>Include saved poses and poses that haven’t held for 90 seconds. Show balance results in the list.</p>
     <button class="primary">Apply settings</button></form>`)
   $('dialog form').onsubmit=e=>{
     e.preventDefault()
-    takeControl()
+    const form=e.target
+    const visible=form.showBalance.checked
+    if(visible===balancePanel.hidden){
+      balancePanel.hidden=!visible
+      if(visible)balancePanel.open=true
+      savePreference('balance-panel',visible)
+    }
+    if(showAllPoses!==form.allPoses.checked){
+      showAllPoses=form.allPoses.checked
+      savePreference('all-poses',showAllPoses)
+    }
+    if(model.kg===+form.mass.value && model.load===+form.load.value &&
+      environment.gravity===+form.gravity.value && environment.friction===+form.friction.value &&
+      environment.plasticity===form.plasticity.checked)return dialog.close()
     remember()
     model.kg=+e.target.mass.value
     model.load=+e.target.load.value
+    if(physics){
+      environment.gravity=+e.target.gravity.value
+      environment.friction=+e.target.friction.value
+      environment.plasticity=e.target.plasticity.checked
+    }
     dialog.close()
     refresh()
   }
 }
 function save(){
-  takeControl()
-  modal('Save pose','<form><label>Pose name<input required maxlength="40" autocomplete="off"></label><p>Joint angles and loads will be saved in this browser.</p><button class="primary">Save pose</button></form>')
+  modal('Save pose','<form><label>Pose name<input required maxlength="40" autocomplete="off"></label><p>Target angles and loads will be saved in this browser.</p><button class="primary">Save pose</button></form>')
   const input=$('dialog input')
   input.value=model.name+' copy'
   input.select()
@@ -354,7 +357,7 @@ function save(){
     model.name=name
     dialog.close()
     refresh()
-    toast('Pose saved to this browser')
+    toast(showAllPoses?'Pose saved to this browser':'Saved. Enable Show all poses in Model settings to find it.')
   }
 }
 function closeMenus(){
@@ -382,9 +385,8 @@ function menu(trigger,menuId,build){
     build(item,panel)
   }
 }
-function loadPose(name,reset=false){
-  const next=reset?{...model,angles:structuredClone(poses[name]||saved[name].angles)}
-    :saved[name]?structuredClone(saved[name]):{...model,name,view:catalog[name].view,angles:structuredClone(poses[name])}
+function loadPose(name){
+  const next=saved[name]?structuredClone(saved[name]):{...model,name,view:catalog[name].view,angles:structuredClone(poses[name])}
   const hit=collision(rig.solve(next.angles))
   if(hit){
     toast('Pose blocked · '+hit.join(' and ')+' overlap')
@@ -396,7 +398,7 @@ function loadPose(name,reset=false){
 function setup(){
   setupMarkers()
   select(selected)
-  menu('#pose','#poses',(_,el)=>posePicker(el,rig,saved,model.name,name=>{
+  menu('#pose','#poses',(_,el)=>posePicker(el,rig,saved,model.name,showAllPoses,name=>{
     closeMenus()
     loadPose(name)
   }))
@@ -443,9 +445,8 @@ function setup(){
   document.addEventListener('pointerdown',e=>{if(!e.target.closest('.relative'))closeMenus()})
   $('#undo').onclick=()=>travel(undo,redo)
   $('#redo').onclick=()=>travel(redo,undo)
-  $('#reset').onclick=()=>loadPose(model.name,true)
   $('#handles').onclick=()=>{
-    showHandles=!showHandles
+    const showHandles=$('#markers').hidden
     $('#markers').hidden=!showHandles
     $('#handles').classList.toggle('off',!showHandles)
     $('#handles').replaceChildren(icon(showHandles?'Eye':'EyeOff'))
@@ -493,16 +494,23 @@ function setup(){
     const st=view.pick(e.clientX,e.clientY)
     if(!st)return
     const row=analysis.rows.find(r=>r.ids.includes(st.id))
+    if(physics&&row)return muscleDetail(row)
     const side=st.side==='left'?'Left ':st.side==='right'?'Right ':''
-    toast(side+st.names.en+(row?' · '+Math.round(100*row.value)+'%':''))
+    toast(side+st.names.en+(row?' · '+activationLabel(row):''))
   }
-  refresh(true)
+  document.body.classList.add('simulating')
+  balancePanel.hidden=!readPreference('balance-panel')
+  if(matchMedia('(max-width: 700px)').matches)balancePanel.open=false
+  refresh()
+  view.fit('Front',rig.solve(poses['Upward Salute']))
   $('#loading').remove()
 }
 async function start(){
   const meta=await fetch('./rig/human-muscle-rig.json').then(r=>r.json())
   rig=createRig(meta)
   view=await makeView(rig,positionMarkers)
+  const {initializePhysics}=await import('./physics-session.js')
+  createSimulation=await initializePhysics(rig,view)
   setup()
 }
 start().catch(e=>{

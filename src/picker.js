@@ -1,6 +1,8 @@
+import results from './ratings.js'
 import {poses,catalog,vec} from './pose.js'
 import {views} from './view.js'
 
+const held=label=>label==='Held 90 s'
 const cache=new Map()
 function miniature(rig,name,angles,view){
   if(cache.has(name))return cache.get(name).cloneNode(true)
@@ -45,7 +47,7 @@ const normalize=text=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLow
   .replace(/ś|ṣ/g,'sh').replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ')
   .replace(/\b(pose|show|me|a|the|please)\b/g,'').replace(/\s+/g,' ').trim()
 
-export function posePicker(el,rig,saved,current,onChoose){
+export function posePicker(el,rig,saved,current,showAll,onChoose){
   const search=document.createElement('input')
   search.type='search'
   search.placeholder='Find a pose or Sanskrit name'
@@ -55,20 +57,27 @@ export function posePicker(el,rig,saved,current,onChoose){
   const list=document.createElement('div')
   list.className='pose-results'
   el.append(search,groups,list)
-  const names=[...Object.keys(saved),...Object.keys(poses)]
+  const library=Object.keys(poses)
+  const names=showAll?[...Object.keys(saved),...library]:library.filter(name=>held(results[name]))
   const entries=names.map(name=>{
     const {group,sanskrit,aliases,view}=catalog[name]||{group:'Saved poses',sanskrit:'',view:saved[name].view,aliases:''}
     return {name,group,sanskrit,view,terms:normalize([name,sanskrit,aliases].join(' '))}
   })
-  const yoga=entries.filter(e=>catalog[e.name]&&e.sanskrit).length
-  groups.add(new Option('All poses · '+yoga+' yoga poses',''))
+  groups.add(new Option('All categories ('+entries.length+')',''))
+  if(showAll){
+    const passed=library.filter(name=>held(results[name])).length
+    groups.add(new Option('✓ Held 90 seconds ('+passed+')','held'))
+    groups.add(new Option('△ No 90-second hold ('+(library.length-passed)+')','failed'))
+  }
   for(const group of new Set(entries.map(e=>e.group))){
     groups.add(new Option(group+' ('+entries.filter(e=>e.group===group).length+')',group))
   }
   function render(){
     list.replaceChildren()
     const query=normalize(search.value)
-    const matches=entries.filter(e=>(!groups.value||groups.value===e.group)&&query.split(' ').every(word=>e.terms.includes(word)))
+    const matches=entries.filter(e=>(!groups.value||groups.value===e.group||
+      groups.value==='held'&&held(results[e.name])||
+      groups.value==='failed'&&poses[e.name]&&!held(results[e.name]))&&query.split(' ').every(word=>e.terms.includes(word)))
     if(query){
       const rank=e=>normalize(e.name)===query||normalize(e.sanskrit)===query?0:e.terms.startsWith(query)?1:2
       matches.sort((a,b)=>rank(a)-rank(b))
@@ -90,6 +99,16 @@ export function posePicker(el,rig,saved,current,onChoose){
       const text=document.createElement('div')
       text.append(title,secondary)
       b.append(miniature(rig,name,poses[name]||saved[name].angles,view),text)
+      if(showAll){
+        const status=document.createElement('span')
+        const result=Object.hasOwn(results,name)?results[name]:null
+        const ok=held(result)
+        status.className='poseStatus '+(ok?'held':result?'drifting':'')
+        status.textContent=ok?'✓ '+result:result?'△ Drift / loss':'Unrated'
+        b.title=result||'Saved pose'
+        b.setAttribute('aria-description',b.title)
+        b.append(status)
+      }
       if(name===current)b.className='chosen'
       b.onclick=()=>onChoose(name)
       list.append(b)

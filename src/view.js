@@ -1,3 +1,4 @@
+import {footSkin} from './foot-skin.js'
 import {activationDisplay} from './activation.js'
 import {fitHipAttachments} from './hip.js'
 import {surfaceHeight,placement} from './floor.js'
@@ -168,12 +169,15 @@ export async function makeView(rig,onChange){
     if(fading)veil.needsUpdate=true
     texture.needsUpdate=true
   }
+  let updateFeet
   function apply(state,analysis,moving,position){
+    if(state.q.arch_l||state.q.hallux_l)updateFeet??=footSkin(meta,bones,meshes,surfaces)
+    updateFeet?.(state)
     current=state
     estimate=analysis
     for(const [id,q] of Object.entries(state.q))bones[id].quaternion.copy(q)
     const origin=state.p.pelvis
-    offset=place(state,lowest(state),moving,position)
+    offset=analysis.dynamic?position.clone():place(state,lowest(state),moving,position)
     bones.root.position.copy(offset)
     // Keep the grid at y=0 and recenter by whole squares only.
     ground.position.set(Math.round((origin.x+offset.x)*8)/8,0,Math.round((origin.z+offset.z)*8)/8)
@@ -181,6 +185,7 @@ export async function makeView(rig,onChange){
     const extent=new T.Box3().setFromPoints(state.near.map(site=>site.at))
     const center=extent.getCenter(new T.Vector3())
     const size=extent.getSize(new T.Vector3())
+    ambient.visible=state.near.length>0
     ambient.position.set(center.x+dx,.002,center.z+dz)
     ambient.scale.set(Math.max(.45,(size.x+.65)/1.95),Math.max(1,(size.z+.53)/.68),1)
     contacts.forEach((plane,i)=>{
@@ -203,7 +208,7 @@ export async function makeView(rig,onChange){
       plane.scale.set(palm?.83:1,foot?1:palm?.78:.6,1)
       plane.material.opacity=(palm ? .72 : foot ? .62 : .35)*Math.exp(-18*(at.y-state.floor))
     })
-    paint()
+    paint(analysis.dynamic?highlight:[])
   }
   // Advance pose, heat map, controls and markers in the same display frame.
   function nextFrame(callback){
@@ -269,10 +274,12 @@ export async function makeView(rig,onChange){
     controls.update()
     draw()
   }
-  function fit(direction){
+  function fit(direction,alsoInclude){
     if(!current)return
     const dir=(direction?vec(views[direction]):camera.position.clone().sub(controls.target)).normalize()
-    const {focus,distance}=framing(dir)
+    const poses=[{state:current,position:offset}]
+    if(alsoInclude)poses.push({state:alsoInclude,position:initialPosition(alsoInclude)})
+    const {focus,distance}=framing(dir,poses)
     positionCamera(dir,focus,distance)
   }
   // The route is relative to the starting floor position. Pose changes
@@ -314,5 +321,7 @@ export async function makeView(rig,onChange){
   controls.addEventListener('change',draw)
   resize()
   new ResizeObserver(resize).observe(host)
-  return {apply,fit,routeOrigin,nextFrame,zoom,pan,draw,paint,layers,pick}
+  const geometry=['bones','muscles','connective'].map(id=>meshes[id].geometry)
+  const initialPosition=s=>new T.Vector3(-s.p.pelvis.x,-lowest(s),-s.p.pelvis.z)
+  return {apply,fit,routeOrigin,nextFrame,zoom,pan,draw,paint,layers,pick,geometry,initialPosition}
 }

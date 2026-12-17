@@ -1,7 +1,7 @@
 // Overlapping spheres in the rig's local frames (measurements in mm).
 // Separate rows span the palm, toes and chest so turning a hand or foot
 // changes its contact surface even if the wrist or ankle stays put.
-function bodyParts({point}){
+export function bodyParts({point}){
   const parts=[]
   function part(id,side='',joint=id){
     const balls=[]

@@ -1,0 +1,218 @@
+[
+  {
+    "baseline": {
+      "from": "Biceps curl",
+      "to": "Airplane",
+      "load": 0,
+      "seconds": 10,
+      "effort": 59.31106044793617,
+      "work": 238.1831358214064,
+      "assistRms": 106.63017396743071,
+      "accelRms": 0.32606505430082344,
+      "footTravel": 0.09145244598222887,
+      "flight": 0,
+      "falls": 0,
+      "error": 0.03831340715513866
+    },
+    "neural": {
+      "from": "Biceps curl",
+      "to": "Airplane",
+      "load": 0,
+      "seconds": 10,
+      "effort": 59.23333728171663,
+      "work": 237.02079492314465,
+      "assistRms": 106.57957979352534,
+      "accelRms": 0.32660295339018564,
+      "footTravel": 0.0931506670796968,
+      "flight": 0,
+      "falls": 0,
+      "error": 0.038313367579575014
+    },
+    "delta": {
+      "effort": -0.13104329214913557,
+      "work": -0.48800302097512516,
+      "assistRms": -0.047448270993932784,
+      "accelRms": 0.16496680103166295
+    }
+  },
+  {
+    "baseline": {
+      "from": "Airplane",
+      "to": "T-pose",
+      "load": 0,
+      "seconds": 8,
+      "effort": 67.15711219118742,
+      "work": 417.2146579520051,
+      "assistRms": 136.65601152221382,
+      "accelRms": 0.5280625454245783,
+      "footTravel": 0.29699085483742504,
+      "flight": 0,
+      "falls": 0,
+      "error": 0.0383517966741799
+    },
+    "neural": {
+      "from": "Airplane",
+      "to": "T-pose",
+      "load": 0,
+      "seconds": 8,
+      "effort": 66.57831812522461,
+      "work": 415.33313561932624,
+      "assistRms": 136.64010923714198,
+      "accelRms": 0.5249713922686835,
+      "footTravel": 0.35487052947361325,
+      "flight": 0,
+      "falls": 0,
+      "error": 0.03844498944272977
+    },
+    "delta": {
+      "effort": -0.8618507363971517,
+      "work": -0.45097225057114665,
+      "assistRms": -0.011636725596408937,
+      "accelRms": -0.5853763313982907
+    }
+  },
+  {
+    "baseline": {
+      "from": "Warrior II",
+      "to": "T-pose",
+      "load": 0,
+      "seconds": 7,
+      "effort": 38.53210962406356,
+      "work": 1473.4408514531012,
+      "assistRms": 152.76053964122255,
+      "accelRms": 1.8794245177099846,
+      "footTravel": 0.4673241355810322,
+      "flight": 0,
+      "falls": 0,
+      "error": 0.02406949400430934
+    },
+    "neural": {
+      "from": "Warrior II",
+      "to": "T-pose",
+      "load": 0,
+      "seconds": 7,
+      "effort": 38.016515762063754,
+      "work": 1463.9757847080743,
+      "assistRms": 152.3998981463002,
+      "accelRms": 1.8786599680295868,
+      "footTravel": 0.4938882887218086,
+      "flight": 0,
+      "falls": 0,
+      "error": 0.02405617462061317
+    },
+    "delta": {
+      "effort": -1.3380888485737374,
+      "work": -0.6423784664102761,
+      "assistRms": -0.2360828887940425,
+      "accelRms": -0.040679988645109244
+    }
+  },
+  {
+    "baseline": {
+      "from": "Mountain",
+      "to": "Biceps curl",
+      "load": 6,
+      "seconds": 5,
+      "effort": 23.519799363887106,
+      "work": 49.597011745902,
+      "assistRms": 41.444817280072016,
+      "accelRms": 0.29942321946890404,
+      "footTravel": 0.004638130275743695,
+      "flight": 0,
+      "falls": 0,
+      "error": 0.025332092593356684
+    },
+    "neural": {
+      "from": "Mountain",
+      "to": "Biceps curl",
+      "load": 6,
+      "seconds": 5,
+      "effort": 23.452010488565158,
+      "work": 49.46463530024572,
+      "assistRms": 41.44202136756172,
+      "accelRms": 0.29907163189373265,
+      "footTravel": 0.004621084689157429,
+      "flight": 0,
+      "falls": 0,
+      "error": 0.025331786928926587
+    },
+    "delta": {
+      "effort": -0.28822046597061224,
+      "work": -0.2669040754601948,
+      "assistRms": -0.006746108907662585,
+      "accelRms": -0.11742161339224344
+    }
+  },
+  {
+    "baseline": {
+      "from": "T-pose",
+      "to": "Biceps curl",
+      "load": 2,
+      "seconds": 5,
+      "effort": 8.126556972840023,
+      "work": 63.83514917400143,
+      "assistRms": 46.496314574822634,
+      "accelRms": 0.5428032425624475,
+      "footTravel": 0.0023275037646120506,
+      "flight": 0,
+      "falls": 0,
+      "error": 0.019612685688580808
+    },
+    "neural": {
+      "from": "T-pose",
+      "to": "Biceps curl",
+      "load": 2,
+      "seconds": 5,
+      "effort": 8.060512730546726,
+      "work": 63.49215329196203,
+      "assistRms": 46.49693740178336,
+      "accelRms": 0.5429412637557387,
+      "footTravel": 0.002322790672738471,
+      "flight": 0,
+      "falls": 0,
+      "error": 0.01961265933299459
+    },
+    "delta": {
+      "effort": -0.8126964779060164,
+      "work": -0.5373150787263969,
+      "assistRms": 0.0013395189842890787,
+      "accelRms": 0.02542748135394568
+    }
+  },
+  {
+    "baseline": {
+      "from": "Chair",
+      "to": "Mountain",
+      "load": 1,
+      "seconds": 6,
+      "effort": 61.55339446855324,
+      "work": 1707.5104132745864,
+      "assistRms": 196.60944839978754,
+      "accelRms": 2.5800165562266866,
+      "footTravel": 0.39035617029840614,
+      "flight": 0,
+      "falls": 0,
+      "error": 0.035959917153855735
+    },
+    "neural": {
+      "from": "Chair",
+      "to": "Mountain",
+      "load": 1,
+      "seconds": 6,
+      "effort": 60.8916913213707,
+      "work": 1697.0237933983146,
+      "assistRms": 196.07683863563622,
+      "accelRms": 2.5757371274903496,
+      "footTravel": 0.3886888059298283,
+      "flight": 0,
+      "falls": 0,
+      "error": 0.03599994191099231
+    },
+    "delta": {
+      "effort": -1.0750067529104346,
+      "work": -0.6141467597940431,
+      "assistRms": -0.27089733910869995,
+      "accelRms": -0.16586826646554087
+    }
+  }
+]

@@ -1,6 +1,7 @@
 {
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",
+    "@mujoco/mujoco": "^4.1.0",
     "lucide": "^1.92.0",
     "three": "^0.187.0"
   },
@@ -12,7 +13,42 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build --base=./",
-    "test": "node --test"
+    "test": "node --test",
+    "train": "node training/train.js",
+    "audit:motion": "node training/verify.js",
+    "pilot": "node training/independent.js",
+    "train:stance": "node training/stand.js",
+    "audit:stance": "node training/stand-audit.js",
+    "train:effort": "node training/effort.js",
+    "train:step": "node training/step.js",
+    "audit:step": "node training/step-audit.js",
+    "train:choices": "node training/background.js",
+    "status:choices": "node -e \"console.log(require('./test-results/choices/status.json'))\"",
+    "stop:choices": "touch test-results/choices/STOP",
+    "audit:choices": "node training/verify-choices.js",
+    "train:directions": "node training/background.js directions",
+    "status:directions": "node -e \"console.log(require('./test-results/directions/status.json'))\"",
+    "stop:directions": "touch test-results/directions/STOP",
+    "audit:directions": "node training/verify-choices.js test-results/directions/candidate.json --directions",
+    "train:landing": "node training/background.js landing",
+    "status:landing": "node -e \"console.dir(require('./test-results/landing/status.json'),{depth:null})\"",
+    "stop:landing": "touch test-results/landing/STOP",
+    "audit:landing": "node training/verify-choices.js test-results/landing/candidate.json --directions",
+    "audit:lateral": "node training/verify-choices.js src/steps.json --lateral",
+    "train:imitation": "node training/background.js imitation",
+    "status:imitation": "node -e \"console.dir(require('./test-results/imitation/status.json'),{depth:null})\"",
+    "stop:imitation": "touch test-results/imitation/STOP",
+    "train:hold": "node training/background.js hold",
+    "status:hold": "node -e \"console.dir(require('./test-results/hold/status.json'),{depth:null})\"",
+    "stop:hold": "touch test-results/hold/STOP",
+    "solve:equilibrium": "node training/equilibrium.js",
+    "audit:equilibrium": "node training/verify-equilibrium.js",
+    "fit:poses": "node --max-old-space-size=512 training/pose-search.js && node --max-old-space-size=512 training/pose-search.js --refine && node --max-old-space-size=512 training/verify-posture.js && npm run audit:poses && node training/pose-report.js",
+    "audit:poses": "node training/pose-holds.js",
+    "audit:feet": "node training/foot-audit.js",
+    "audit:arch": "node training/arch-audit.js",
+    "audit:pad": "node training/arch-audit.js --pad",
+    "audit:toe": "node training/arch-audit.js --toe"
   },
   "name": "kinetica"
 }
