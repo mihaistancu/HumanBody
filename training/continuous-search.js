@@ -6,16 +6,41 @@ const {names,read,save,guard:initialGuard,renewBudget,trial,dir}=await import('.
 const obs=await import('./pose-observe.js')
 const {poseSettings}=await import('../src/pose-hold.js')
 const {fitStart}=await import('./fit-start.js')
+const {issueFit}=await import('./issue-fit.js')
 const {symmetric,eligible}=await import('./hold-check.js')
-const baseline=read('baseline.json'),prior=read('progress.json')
+const baseline=read('baseline.json')
 const file='src/verified-holds.json',duration=90
 const library=JSON.parse(readFileSync(file))
-const folder='adaptive/'
+// Issue runs keep candidates separate until pose-specific review.
+const review=process.argv.includes('--issues')
+function qualifies(name,r,control){
+ if(!eligible(name,r,duration))return false
+ if(!review)return true
+ return r.maxDigit<10&&r.maxWrist<10&&r.maxTilt<5&&r.maxSway<.01&&
+   (name!=='T-pose'||control?.fingerPaths===true)
+}
+const folder=review?'issues/':'adaptive/'
+const tickets=new Map()
+if(review){
+ for(const {title,number} of JSON.parse(readFileSync('test-results/body-open.json'))){
+   const name=/^Stabilize (.+) for a 90-second hold$/.exec(title)?.[1]
+   if(!name)continue
+   if(!names.includes(name)||tickets.has(name))throw Error('Unknown or duplicate pose '+name)
+   tickets.set(name,number)
+ }
+ for(const name of names)if(!library[name]&&!tickets.has(name))throw Error('Missing issue for '+name)
+ console.log('Issues',tickets.size)
+}
 mkdirSync(dir+folder,{recursive:true})
-const runs=names.map((name,i)=>{
- const key=folder+i+'.json'
+const runs=names.filter(name=>!review||tickets.has(name)&&!library[name]).map((name,i)=>{
+ const key=folder+(review?tickets.get(name):i)+'.json'
  const row=read(key)
  if(row.name&&row.name!==name)throw Error('Pose order changed')
+ if(review&&row.verified&&!qualifies(name,row.verified.r,row.verified.control)){
+   row.rejected=row.verified
+   delete row.verified
+   save(key,row)
+ }
  return {name,key,row:row.name?row:{name,n:0,elite:[]}}
 })
 let last=0
@@ -23,10 +48,11 @@ function status(message,force=false){
  if(!force&&Date.now()-last<10000)return
  last=Date.now()
  const passed=runs.filter(t=>t.row.verified).map(t=>t.name)
- save('adaptive-status.json',{message,updated:new Date(),pid:process.pid,passed,remaining:names.length-passed.length,
+ save(review?'issues/status.json':'adaptive-status.json',{message,updated:new Date(),pid:process.pid,passed,remaining:runs.length-passed.length,
     attempts:runs.reduce((a,t)=>a+t.row.n,0),usage:obs.guard.usage()})
 }
 function publish(){
+ if(review)return
  for(const {name,row} of runs)if(row.verified){
    const {control,rest,r}=row.verified
    library[name]={duration,control,rest,high:r.sustained.length,before:baseline[name].time}
@@ -45,13 +71,17 @@ function propose(name,row,index){
  const pick=a=>a[Math.floor(rand()*a.length)]
  const log=(lo,hi)=>lo*(hi/lo)**rand()
  const mutate=(v,lo,hi)=>Math.max(lo,Math.min(hi,v*log(.45,2.2)))
+ if(review&&(row.n%4===1||name==='T-pose'&&row.n<6)){
+   const fit=issueFit(name,name==='T-pose'?row.n-1:Math.floor(row.n/4),row.baseline.observations.at(-1))
+   if(fit)return fit
+ }
  const current=library[name]
  if(!row.n&&current)return {control:current.control??poseSettings(name),rest:current.rest}
  const parent=row.n%5&&row.elite.length?pick(row.elite):null
  const symmetricPose=symmetric(name)
  const bilateral=parent?parent.control?.bilateral??false:symmetricPose&&rand()<.52
  const body=structuredClone(parent?.control?.body??{})
- const target=parent?.signals??baseline[name].observations.at(-1)
+ const target=parent?.signals??row.baseline?.observations.at(-1)??baseline[name].observations.at(-1)
  const axes=[...target.motion,...target.residual].slice(0,10)
  const gains=body.axisGain??={}
  for(let k=0;k<3;k++){
@@ -68,32 +98,42 @@ function propose(name,row,index){
    body.pressure=rand()*2
  }
  let rest=parent?.rest
- if(row.n%3===0||rand()<.2){
+ if(!parent?.control?.fingerPaths&&(row.n%3===0||rand()<.2)){
    const offsets={}
    for(const [id] of axes)offsets[id]=(rand()-.5)*.16
    const options={tilt:rand()*.085,ticks:1+Math.floor(rand()*27),depth:log(.00008,.0016),offsets}
    rest=fitStart(name,0,bilateral,options)??rest
  }
- return {control:{body,bilateral},rest}
+ return {control:{...parent?.control,body,bilateral},rest}
 }
 function score(name,r){
  const symmetry=symmetric(name)?r.symmetry?.mean??0:0
- const quality=.2*r.near+.04*r.effort+20*r.slip+symmetry*.04+8*r.rms
+ const quality=(review?Math.max(0,r.maxDigit-10,r.maxWrist-10,r.maxTilt-5)*5:0)+.2*r.near+.04*r.effort+20*r.slip+symmetry*.04+8*r.rms
  return Math.log(1+r.time)-.012*quality-.5*Math.min(.25,r.margin??.1)-.2*r.peakError
 }
 async function evaluate(t,index){
  const {name,row,key}=t
  let start=performance.now()
+ if(review&&!row.baseline){
+   const ref=trial(name,poseSettings(name),undefined,false,true,duration)
+   row.baseline=ref
+   row.ticket=tickets.get(name)
+   save(key,row)
+   console.log('Baseline',row.ticket,name,ref.time,ref.part)
+   await obs.guard.rest(start)
+   status('Baseline · '+name)
+   return
+ }
  const candidate=propose(name,row,index)
  const r=trial(name,candidate.control,candidate.rest,false,true,duration)
  const signals=r.observations.at(-1)
  delete r.observations
- if(eligible(name,r,duration)){
+ if(qualifies(name,r,candidate.control)){
    await obs.guard.rest(start)
    obs.check()
    start=performance.now()
    const replay=trial(name,candidate.control,candidate.rest,true,false,duration)
-   if(eligible(name,replay,duration)&&Math.abs(replay.rms-r.rms)<1e-6){
+   if(qualifies(name,replay,candidate.control)&&Math.abs(replay.rms-r.rms)<1e-6){
      row.verified={...candidate,r:replay}
      console.log('Verified',name,replay.time)
    }
@@ -109,11 +149,13 @@ async function evaluate(t,index){
  status('Searching · '+name,!!row.verified)
 }
 let guard=initialGuard
+guard.check()
 status('Starting',true)
 publish()
 while(runs.some(t=>!t.row.verified)){
  // Mix previous holds with early failures so neither group blocks the other.
- const queue=runs.filter(t=>!t.row.verified).sort((a,b)=>a.row.n-b.row.n)
+ const queue=runs.filter(t=>!t.row.verified).sort((a,b)=>Number(!!a.row.baseline)-Number(!!b.row.baseline)||a.row.n-b.row.n||
+   Number(b.name==='T-pose')-Number(a.name==='T-pose'))
  for(const t of queue){
    if(existsSync(dir+'STOP')){status('Stopped by request',true);process.exit(0)}
    try{
@@ -140,4 +182,4 @@ while(runs.some(t=>!t.row.verified)){
    }
  }
 }
-status('All poses passed',true)
+status(review?'All candidates ready for review':'All poses passed',true)

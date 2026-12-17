@@ -83,22 +83,26 @@ test('Warrior II starts on both feet and holds the library pose for 90 s',async 
   assert.equal(session.reason,'Held 90 s')
 })
 
-test('Star holds for 90 s with balanced foot loads and steady hands',async t=>{
+for(const name of ['Star','T-pose'])test(name+' holds for 90 s with balanced foot loads and steady hands',async t=>{
   const {default:library}=await import('../src/verified-holds.json',{with:{type:'json'}})
-  const {rest,control}=library.Star
-  const sim=trainingBody('Star',{pad:.001,...control})
+  const {rest,control}=library[name]
+  const sim=trainingBody(name,{pad:.001,...control})
   t.after(()=>sim.dispose())
   const {axes}=sim.directEnvironment()
   for(const [i,a] of axes.entries()){
     const angle=rest.pose[i+7]*180/Math.PI
     assert.ok(angle>=a.range[0]-1e-8&&angle<=a.range[1]+1e-8,a.name)
   }
-  const session=poseHold(sim,'Star',rest,false,90,control)
+  const session=poseHold(sim,name,rest,false,90,control)
   for(let i=0;i<900;i++){
     const {poseTest:r,analysis:a}=session.advance(.1)
     assert.equal(r.driftAt,null)
     assert.equal(a.assistJoint+a.assistMoment,0)
     assert.ok(r.orientation.head<5&&Math.max(...r.orientation.hands)<6)
+    if(name==='T-pose'){
+      assert.ok(r.orientation.curl<1&&r.orientation.limit<.01)
+      if(i>=750)assert.ok(r.sway<.001)
+    }
     if(i<10)continue
     const [left,right]=['l','r'].map(side=>a.sites.find(s=>s.name==='foot_'+side)?.normal)
     assert.ok(left>300&&right>300&&Math.abs(left-right)<10)

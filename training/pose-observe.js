@@ -31,7 +31,9 @@ export function trial(name,control=poseSettings(name),rest=starts[name],verify=f
  const observations=[]
  const wrist=axes.flatMap((a,i)=>/^(radius|hand)_/.test(a.id)?[i+7]:[])
  const fingers=['l','r'].map(side=>['index','middle','ring'].map(f=>7+axes.findIndex(a=>a.id===f+'_01_'+side)))
- let twist=0,curl=0
+ const digits=axes.flatMap((a,i)=>/^(index|middle|ring|little)_/.test(a.id)?[i+7]:[])
+ let maxDigit=0,maxWrist=0,twist=0,curl=0,maxSway=0,maxTilt=0,limitTorque=0
+ const initialHead=d.xmat.slice(e.head*9,e.head*9+9)
  let loadError=0,armError=0,imbalance=0,measured=0,paired=0,maxSide=0,totalLoad=0
  const pairs=axes.flatMap(({name},i)=>{
     const j=axes.findIndex(a=>a.name===name.replace('_r_','_l_'))
@@ -44,6 +46,14 @@ export function trial(name,control=poseSettings(name),rest=starts[name],verify=f
   r=t
   assert.ok(Number.isFinite(t.peak+t.worst+t.speed))
   assert.equal(a.assistMoment+a.assistJoint,0)
+  assert.ok(d.qfrc_applied.every(x=>x===0)&&d.xfrc_applied.every(x=>x===0),'Unexpected applied force')
+  for(const i of digits)maxDigit=Math.max(maxDigit,Math.abs(d.qpos[i]-q[i])*180/Math.PI)
+  for(const i of wrist)maxWrist=Math.max(maxWrist,Math.abs(d.qpos[i]-q[i])*180/Math.PI)
+  if(t.seconds>duration-15)maxSway=Math.max(maxSway,t.sway)
+  const traceHead=initialHead.reduce((sum,v,i)=>sum+v*d.xmat[e.head*9+i],0)
+  maxTilt=Math.max(maxTilt,Math.acos(Math.max(-1,Math.min(1,(traceHead-1)/2)))*180/Math.PI)
+  const type=d.efc_type,force=d.efc_force
+  for(let i=0;i<d.nefc;i++)if(type[i]===3)limitTorque=Math.max(limitTorque,Math.abs(force[i]))
   loads={}
   for(const s of a.sites)if(s.normal>5){
     loads[s.name]=Math.round(s.normal)
@@ -90,7 +100,7 @@ export function trial(name,control=poseSettings(name),rest=starts[name],verify=f
  return {time:r.driftAt??r.seconds,reason:r.driftAt!=null?'Posture drift':r.reason,part:r.farthest,peakError:r.worst,rms:r.peak,
    hands:measured?{twist:round(twist/measured),curl:round(curl/measured)}:null,
    symmetry:measured?{mean:round(loadError/measured),hands:round(armError/measured),peak:round(imbalance),angle:round(paired/measured),side:round(maxSide),load:round(totalLoad/measured)}:null,
-   margin:r.margin,speed:r.speed,loads,slip:round(slip),effort:round(effort/steps),near:round(near/steps),peak:round(peak),
+   maxDigit,maxWrist,maxSway,maxTilt,limitTorque,margin:r.margin,speed:r.speed,loads,slip:round(slip),effort:round(effort/steps),near:round(near/steps),peak:round(peak),
    sustained:Object.keys(high).filter(id=>high[id]>steps/2),observations}
  }finally{sim.dispose()}
 }

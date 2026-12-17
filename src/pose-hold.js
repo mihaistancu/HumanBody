@@ -98,7 +98,7 @@ export function poseHold(sim,name,candidate,continuous=false,duration=15,control
   }
   if(control?.body)e.coordinateBody=bodyControl(e,control.body)
   else if(control)e.coordinateArms=armControl(e,control)
-  const alignment=['Warrior II','Star','Reverse Warrior','Warrior I'].includes(name)?warriorAlignment(e):null
+  const alignment=['Warrior II','Star','T-pose','Reverse Warrior','Warrior I'].includes(name)?warriorAlignment(e):null
   let orientation
   const shoulder=['Upward Salute','Reverse Tabletop'].includes(name)?shoulderReadout(e):null
   const initial=sim.center
