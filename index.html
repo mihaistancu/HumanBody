@@ -4,18 +4,19 @@
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Body</title>
   <link rel="icon" href="./person-standing.svg">
-  <script type="module" crossorigin src="./assets/index-CXy-HEmn.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CY5_k70r.css">
+  <script type="module" crossorigin src="./assets/index-DRUpxeb6.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-C6AayBy_.css">
 </head>
 <body>
   <header>
     <div class="brand"><img src="./person-standing.svg" alt="">Body</div>
     <div class="spacer"></div>
-    <select id="language" aria-label="Language" title="Language" disabled>
-      <option value="en" lang="en">English</option>
-      <option value="fr" lang="fr">Français</option>
-      <option value="ro" lang="ro">Română</option>
-    </select>
+    <div class="relative">
+      <button id="language" aria-controls="languageMenu" aria-expanded="false" title="Language" disabled>
+        <img alt="" width="24" height="16"><i data-i="ChevronDown"></i>
+      </button>
+      <div id="languageMenu" class="dropdown" hidden></div>
+    </div>
     <button id="help" title="How it works"><i data-i="CircleHelp"></i><span>How it works</span></button>
     <button id="settings" title="Model settings"><i data-i="Settings2"></i><span>Model settings</span></button>
     <span class="divider"></span>
