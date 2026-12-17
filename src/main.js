@@ -1,3 +1,4 @@
+import {t,language,setLanguage,anatomy,bindText,searchable,contactPart,numeric,percent as formatPercent} from './i18n.js'
 import {poseHold,poseSettings,bodyPoses} from './pose-hold.js'
 import starts from './pose-starts.json' with {type:'json'}
 import poseResults from './ratings.js'
@@ -15,6 +16,19 @@ const $=q=>document.querySelector(q)
 const icon=name=>createElement(icons[name])
 document.querySelectorAll('[data-i]').forEach(i=>i.replaceWith(icon(i.dataset.i)))
 document.querySelectorAll('button[title]').forEach(b=>b.setAttribute('aria-label',b.title))
+const localizePage=bindText(document.body)
+const languageMenu=$('#language')
+function applyLanguage(code){
+  setLanguage(code)
+  document.documentElement.lang=language
+  languageMenu.value=language
+  localizePage()
+  $('#controls h2').dataset.target=t('Target')
+}
+let initialLanguage=navigator.languages?.map(code=>code.split('-')[0]).find(code=>['en','fr','ro'].includes(code))
+try {initialLanguage=localStorage.getItem('body-language')||initialLanguage}catch{}
+applyLanguage(initialLanguage)
+const poseName=name=>Object.hasOwn(poses,name)?t(name):name
 const button=(text,action)=>{
   const b=document.createElement('button')
   b.textContent=text
@@ -42,7 +56,7 @@ const remember=()=>{
 let physics,createSimulation,previous,actualAngles,live,paintBalance
 const environment={assist:false,gravity:9.81,friction:.9,plasticity:false}
 
-let rankMuscles,displayRows
+let rankMuscles,displayRows,translateControl
 function tickPhysics(now){
   const dt=previous==null?0:Math.min(60,now-previous)/1000
   previous=now
@@ -55,7 +69,7 @@ function tickPhysics(now){
   displayRows=rankMuscles()
   renderRows($('#rows'),displayRows.slice(0,5))
   if(dialog.open&&$('#matches'))$('#dialogBody input').oninput()
-  $('#note span').textContent='Muscles only · Floor force '+Math.round(analysis.total)+' N'
+  $('#note span').textContent=t('Muscles only · Floor force')+' '+Math.round(analysis.total)+' N'
   view.nextFrame(tickPhysics)
 }
 
@@ -68,17 +82,21 @@ function startPose(changeControl=false){
   const coordinated=bodyPoses.has(name)||record?.control?.body
   const selector=$('#armMode')
   $('#saluteChoice').hidden=!salute&&!coordinated
-  if(!changeControl){
-    selector.replaceChildren(new Option((salute?'Hand feedback':'Whole body')+(' · '+(record?.duration??(record?90:60))+' s'),'feedback'),
-      new Option(salute?'Original · 3.40 s':record?.before?'Original · '+record.before.toFixed(2)+' s':'Original','original'))
-  }
   $('#armStats').hidden=!salute&&name!=='Reverse Tabletop'
   $('#reverseInfo').hidden=name!=='Reverse Tabletop'
-  const original=selector.value==='original'
+  const original=changeControl && selector.value==='original'
   const next=createSimulation(model,environment,null,{pad:.001,library:true,bilateral:!original&&record?.control?.bilateral,
     deepNeck:!original&&record?.control?.deepNeck,fingerPaths:!original&&record?.control?.fingerPaths})
   const start=standard?(!original&&record?.rest||starts[name]):null
-  $('#controlNote').textContent=name==='Warrior I'?(original?'Original loses balance after 0.46 s.':'Held through 110 s with ankle and foot pressure feedback. Upper arms turned up to 25.4°.'):record?.control?.acceptedNeck?(original?'Original loses balance after 0.28 s.':'Accepted 90 s hold. The head turned 10.8° and a neck joint reached its limit.'):record?.control?.fingerPaths?'Whole body tracks head and hand direction with estimated deep neck and finger tendon paths. Original uses the previous anatomy.':record?.control?.bilateral?'Matched contact shapes and muscle feedback. Original uses the previous contact shapes.':record?.rest?'The new start also adjusts joint angles and muscle tension.':'Same muscles and starting pose. Changing control restarts the hold.'
+  translateControl=()=>{
+    const duration=record?.duration??(record?90:60)
+    const before=salute?3.4:record?.before
+    selector.replaceChildren(new Option(t(salute?'Hand feedback':'Whole body')+' · '+duration+' s','feedback'),
+      new Option(t('Original')+(before?' · '+numeric(before.toFixed(2))+' s':''),'original'))
+    selector.value=original?'original':'feedback'
+    $('#controlNote').textContent=t(name==='Warrior I'?(original?'Original loses balance after 0.46 s.':'Held through 110 s with ankle and foot pressure feedback. Upper arms turned up to 25.4°.'):record?.control?.acceptedNeck?(original?'Original loses balance after 0.28 s.':'Accepted 90 s hold. The head turned 10.8° and a neck joint reached its limit.'):record?.control?.fingerPaths?'Whole body tracks head and hand direction with estimated deep neck and finger tendon paths. Original uses the previous anatomy.':record?.control?.bilateral?'Matched contact shapes and muscle feedback. Original uses the previous contact shapes.':record?.rest?'The new start also adjusts joint angles and muscle tension.':'Same muscles and starting pose. Changing control restarts the hold.')
+  }
+  translateControl()
   const nextLive=poseHold(next.sim,name,start,true,record?.duration??(record?90:60),original?null:record?.control??poseSettings(name))
   physics?.sim.dispose()
   physics=next
@@ -116,7 +134,7 @@ function change(d,v){
   const [min,max]=rig.ranges(selected)[d]
   const joint=locationFor(d)
   const {value,hit}=limitEdit(rig,model.angles,joint,d,clamp(Math.round(v),min,max))
-  if(hit)toast('Contact · '+hit.join(' and '))
+  if(hit)toast(t('Contact')+' · '+hit.map(contactPart).join(' '+t('and')+' '))
   if(value===read(d)){
     updateSliders()
     return
@@ -133,7 +151,7 @@ function buildSliders(){
   sliders.replaceChildren()
   for(const [d,[min,max]] of Object.entries(rig.ranges(selected))){
     const line=document.createElement('div')
-    line.innerHTML='<label class="field" for="'+d+'">'+labels[d]+'<output></output></label><input id="'+d+'" type="range" min="'+min+'" max="'+max+'"><div class="bounds"><span>'+min+'°</span><span>'+max+'°</span></div>'
+    line.innerHTML='<label class="field" for="'+d+'">'+t(labels[d])+'<output></output></label><input id="'+d+'" type="range" min="'+min+'" max="'+max+'"><div class="bounds"><span>'+min+'°</span><span>'+max+'°</span></div>'
     const input=line.querySelector('input')
     input.onpointerdown=()=>{newEdit=true}
     input.onkeydown=e=>{if(!e.repeat&&['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','Home','End','PageUp','PageDown'].includes(e.key))newEdit=true}
@@ -158,10 +176,10 @@ function primaryAxis(id){
 }
 function setupMarkers(){
   for(const [id,name] of Object.entries(jointNames)){
-    $('#joint').add(new Option(name,id))
+    $('#joint').add(new Option(t(name),id))
     const b=button('',()=>select(id))
-    b.title=name+' · Drag up or right to increase '+labels[primaryAxis(id)].toLowerCase()
-    b.setAttribute('aria-label',name)
+    b.title=t(name)+' · '+t('Drag up or right to increase')+' '+t(labels[primaryAxis(id)]).toLowerCase()
+    b.setAttribute('aria-label',t(name))
     b.className='handle'
     markers[id]=b
     let start
@@ -185,9 +203,9 @@ function setupMarkers(){
   $('#joint').onchange=e=>select(e.target.value)
 }
 function positionMarkers(project,zoom,name){
-  $('#zoom').textContent=zoom+'%'
+  $('#zoom').textContent=formatPercent(zoom)
   angle=name
-  $('#angle span').textContent=name
+  $('#angle span').textContent=t(name)
   const w=$('#view').clientWidth
   for(const [id,b] of Object.entries(markers)){
     const [x,y,visible]=project(id)
@@ -196,7 +214,7 @@ function positionMarkers(project,zoom,name){
     b.classList.toggle('selected',selected===id)
     b.classList.toggle('flip',x>w-(w>515?155:95))
     if(selected===id){
-      if(!b.firstChild)b.innerHTML='<span>'+jointNames[id]+'<b></b></span>'
+      if(!b.firstChild)b.innerHTML='<span>'+t(jointNames[id])+'<b></b></span>'
       b.querySelector('b').textContent=Math.round((physics?actualAngles?.[id]?.[primaryAxis(id)]:undefined)??read(primaryAxis(id)))+'°'
     }else if(b.firstChild)b.replaceChildren()
   }
@@ -217,14 +235,15 @@ function renderRows(el,rows){
       el.append(b)
     }
     const percent=activationPercent(row)
-    if(b.row?.name!==row.name||b.row?.side!==row.side){
-      b.querySelector('span').textContent=row.name
+    if(b.lang!==language||b.row?.name!==row.name||b.row?.side!==row.side){
+      b.lang=language
+      b.querySelector('span').textContent=anatomy(row.name)
       const side=b.querySelector('small')
       side.hidden=!row.side
-      side.textContent=row.side.toUpperCase()
+      side.textContent=t(row.side.toUpperCase())
     }
     b.row=row
-    b.querySelector('strong').textContent=activationLabel(row)
+    b.querySelector('strong').textContent=t(activationLabel(row))
     const bar=b.querySelector('.track>div')
     bar.style.width=percent+'%'
     bar.style.background='rgb('+heat(row.value)+')'
@@ -233,7 +252,7 @@ function renderRows(el,rows){
 function refresh(){
   startPose()
   updateSliders()
-  $('#poseName').textContent=model.name
+  $('#poseName').textContent=poseName(model.name)
   $('#pose').firstElementChild.replaceWith(miniature(rig,model.name,poses[model.name]||model.angles,catalog[model.name]?.view||model.view))
   $('#undo').disabled=!undo.length
   $('#redo').disabled=!redo.length
@@ -241,8 +260,9 @@ function refresh(){
 const dialog=$('dialog')
 function modal(title,html){
   closeMenus()
-  $('dialog h2').textContent=title
+  $('dialog h2').textContent=t(title)
   $('#dialogBody').innerHTML=html
+  bindText($('#dialogBody'))()
   if(!dialog.open)dialog.showModal()
   dialog.scrollTop=0
   return $('#dialogBody')
@@ -250,10 +270,10 @@ function modal(title,html){
 function muscleDetail(row){
   view.paint()
   if(physics){
-    modal(row.name+' · '+row.side.toUpperCase(),`
-      <p><b>${activationLabel(row)} simulated activation</b></p>
-      <p>Tension · ${row.force.toFixed(1)} N<br>Length change from rest · ${((row.lengthChange||0)*100).toFixed(1)}%<br>Permanent set · ${(row.set*100).toFixed(2)}%</p>
-      ${row.stress!=null?`<p>Nominal stress · ${(row.stress/1000).toFixed(1)} kPa<br>Estimated mean area · ${(row.area*10000).toFixed(2)} cm²</p>
+    modal([anatomy(row.name),t(row.side.toUpperCase())].filter(Boolean).join(' · '),`
+      <p><b>${t('Simulated activation')} · ${t(activationLabel(row))}</b></p>
+      <p>${t('Tension')} · ${numeric(row.force.toFixed(1))} N<br>${t('Length change from rest')} · ${formatPercent(((row.lengthChange||0)*100).toFixed(1))}<br>${t('Permanent set')} · ${formatPercent((row.set*100).toFixed(2))}</p>
+      ${row.stress!=null?`<p>${t('Nominal stress')} · ${numeric((row.stress/1000).toFixed(1))} kPa<br>${t('Estimated mean area')} · ${numeric((row.area*10000).toFixed(2))} cm²</p>
         <p>Stress divides tension by the approximate average area of the resting mesh. It cannot resolve local tissue stresses.</p>`:''}
       <p>Values at selection. Tension includes elastic pull and active contraction. Force limits and resting lengths are approximate.</p>`)
     return
@@ -263,9 +283,9 @@ function showAll(){
   const body=modal('Muscle activation','<p>Activation of individual simulated muscle paths. Select one to inspect tension and stretch.</p><input type="search" placeholder="Search muscles" aria-label="Search muscles"><div id="matches"></div>')
   const input=body.querySelector('input')
   input.oninput=()=>{
-    const rows=displayRows.filter(row=>row.name.toLowerCase().includes(input.value.toLowerCase()))
+    const rows=displayRows.filter(row=>searchable(anatomy(row.name)+' '+row.name).includes(searchable(input.value)))
     renderRows($('#matches'),rows)
-    if(!rows.length)$('#matches').textContent='No matching groups'
+    if(!rows.length)$('#matches').textContent=t('No matching groups')
   }
   input.oninput()
 }
@@ -340,25 +360,25 @@ function settings(){
 function save(){
   modal('Save pose','<form><label>Pose name<input required maxlength="40" autocomplete="off"></label><p>Target angles and loads will be saved in this browser.</p><button class="primary">Save pose</button></form>')
   const input=$('dialog input')
-  input.value=model.name+' copy'
+  input.value=poseName(model.name)+' '+t('copy')
   input.select()
   input.oninput=()=>input.setCustomValidity('')
   $('dialog form').onsubmit=e=>{
     e.preventDefault()
     const name=input.value.trim()
-    if(!name||name in poses||name in saved){
-      input.setCustomValidity('Choose a new, unique pose name.')
+    if(!name||name in poses||name in saved||Object.keys(poses).some(key=>t(key)===name)){
+      input.setCustomValidity(t('Choose a new, unique pose name.'))
       input.reportValidity()
       return
     }
     const next={...saved,[name]:structuredClone({...model,name})}
     try{localStorage.setItem('kinetica-poses',JSON.stringify(next))}
-    catch{input.setCustomValidity('Local storage is unavailable.');input.reportValidity();return}
+    catch{input.setCustomValidity(t('Local storage is unavailable.'));input.reportValidity();return}
     saved=next
     model.name=name
     dialog.close()
     refresh()
-    toast(showAllPoses?'Pose saved to this browser':'Saved. Enable Show all poses in Model settings to find it.')
+    toast(showAllPoses?t('Pose saved to this browser'):t('Saved. Enable Show all poses in Model settings to find it.'))
   }
 }
 function closeMenus(){
@@ -375,7 +395,7 @@ function menu(trigger,menuId,build){
     panel.hidden=false
     panel.replaceChildren()
     const item=(text,active,action,stay=false)=>{
-      const b=button(text,()=>{
+      const b=button(t(text),()=>{
         if(!stay)closeMenus()
         action()
         if(stay){panel.replaceChildren();build(item,panel)}
@@ -390,13 +410,29 @@ function loadPose(name){
   const next=saved[name]?structuredClone(saved[name]):{...model,name,view:catalog[name].view,angles:structuredClone(poses[name])}
   const hit=collision(rig.solve(next.angles))
   if(hit){
-    toast('Pose blocked · '+hit.join(' and ')+' overlap')
+    toast(t('Pose blocked')+' · '+hit.map(contactPart).join(' '+t('and')+' ')+' '+t('overlap'))
     return
   }
   remember()
   switchPose(next)
 }
 function setup(){
+  languageMenu.disabled=false
+  languageMenu.onchange=()=>{
+    applyLanguage(languageMenu.value)
+    try {localStorage.setItem('body-language',language)}catch{}
+    closeMenus()
+    $('#toast').hidden=true
+    $('#joint').replaceChildren()
+    $('#markers').replaceChildren()
+    setupMarkers()
+    select(selected)
+    $('#poseName').textContent=poseName(model.name)
+    $('#angle span').textContent=t(angle)
+    $('#handles').title=t($('#markers').hidden?'Show joint markers':'Hide joint markers')
+    $('#handles').setAttribute('aria-label',$('#handles').title)
+    translateControl()
+  }
   setupMarkers()
   select(selected)
   menu('#pose','#poses',(_,el)=>posePicker(el,rig,saved,model.name,showAllPoses,name=>{
@@ -408,26 +444,26 @@ function setup(){
     for(const [id,label] of Object.entries({muscles:'Muscles',bones:'Skeleton',connective:'Tendons & fascia',heat:'Activation colors',grid:'Floor grid'}))
       item(label,view.layers[id],()=>{
         const layers=view.layers
-        if(['muscles','bones','connective'].includes(id)&&layers[id]&&[layers.muscles,layers.bones,layers.connective].filter(Boolean).length===1)return toast('Keep one anatomy layer visible')
+        if(['muscles','bones','connective'].includes(id)&&layers[id]&&[layers.muscles,layers.bones,layers.connective].filter(Boolean).length===1)return toast(t('Keep one anatomy layer visible'))
         layers[id]=!layers[id]
         view.paint()
       },true)
     const section=document.createElement('section')
     panel.append(section)
-    const toggle=button('Fade inactive tissue',()=>{
+    const toggle=button(t('Fade inactive tissue'),()=>{
       view.layers.fade=!view.layers.fade
       update()
     })
     section.append(toggle)
     for(const [key,label,min,max] of [['opacity','Inactive opacity',10,90],['threshold','Active at',1,80]]){
       const row=document.createElement('label')
-      row.innerHTML='<span class="field">'+label+'<output></output></span><input type="range" min="'+min+'" max="'+max+'" aria-label="'+label+'">'
+      row.innerHTML='<span class="field">'+t(label)+'<output></output></span><input type="range" min="'+min+'" max="'+max+'" aria-label="'+t(label)+'">'
       const input=row.querySelector('input')
       input.value=view.layers[key]
       input.oninput=()=>{
         view.layers[key]=Number(input.value)
         input.style.setProperty('--progress',100*(input.value-min)/(max-min)+'%')
-        row.querySelector('output').value=input.value+'%'
+        row.querySelector('output').value=formatPercent(input.value)
         view.paint()
       }
       input.oninput()
@@ -436,7 +472,7 @@ function setup(){
     function update(){
       toggle.classList.toggle('chosen',view.layers.fade)
       toggle.setAttribute('aria-pressed',String(view.layers.fade))
-      toggle.replaceChildren('Fade inactive tissue')
+      toggle.replaceChildren(t('Fade inactive tissue'))
       if(view.layers.fade)toggle.append(icon('Check'))
       section.querySelectorAll('label').forEach(l=>l.hidden=!view.layers.fade)
       view.paint()
@@ -451,13 +487,13 @@ function setup(){
     $('#markers').hidden=!showHandles
     $('#handles').classList.toggle('off',!showHandles)
     $('#handles').replaceChildren(icon(showHandles?'Eye':'EyeOff'))
-    $('#handles').title=showHandles?'Hide joint markers':'Show joint markers'
+    $('#handles').title=t(showHandles?'Hide joint markers':'Show joint markers')
     $('#handles').setAttribute('aria-label',$('#handles').title)
   }
   $('#expand').onclick=()=>{
     const expanded=document.body.classList.toggle('expanded')
     $('#expand').replaceChildren(icon(expanded?'Minimize':'Maximize'))
-    $('#expand').title=expanded?'Exit expanded view':'Expand workspace'
+    $('#expand').title=t(expanded?'Exit expanded view':'Expand workspace')
     $('#expand').setAttribute('aria-label',$('#expand').title)
   }
   $('#fit').onclick=()=>view.fit()
@@ -497,7 +533,7 @@ function setup(){
     const row=analysis.rows.find(r=>r.ids.includes(st.id))
     if(physics&&row)return muscleDetail(row)
     const side=st.side==='left'?'Left ':st.side==='right'?'Right ':''
-    toast(side+st.names.en+(row?' · '+activationLabel(row):''))
+    toast((side?t(side.trim())+' · ':'')+anatomy(st.names.en)+(row?' · '+t(activationLabel(row)):''))
   }
   document.body.classList.add('simulating')
   balancePanel.hidden=!readPreference('balance-panel')
@@ -516,5 +552,5 @@ async function start(){
 }
 start().catch(e=>{
   console.error(e)
-  $('#loading').textContent='Anatomy could not load. Check WebGL and reload.'
+  $('#loading').textContent=t('Anatomy could not load. Check WebGL and reload.')
 })

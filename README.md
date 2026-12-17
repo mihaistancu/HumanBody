@@ -8,6 +8,8 @@ Use Node.js 24 and run `npm ci`, then `npm run dev`. Open the URL printed by Vit
 
 ## Explore the model
 
+Choose English, Français or Română in the header. The app starts in a supported browser language and remembers your selection. Pose and muscle searches also accept English names and omit accents. Switching languages keeps the current simulation running.
+
 - Start in Mountain. Use the eye beside **Joint controls** to show joint markers. Drag a marker or use the joint selector and sliders to edit a target.
 - **Model settings → Show all poses** includes all 125 presets, their hold results and any poses saved in this browser. The public site defaults to the 33 presets with recorded 90-second holds.
 - **Model settings → Show balance panel** displays live drift, sway and support readings. Both settings default to on during development. Your browser remembers each choice.

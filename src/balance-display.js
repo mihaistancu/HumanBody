@@ -1,5 +1,7 @@
+import {t as translate,status,numeric} from './i18n.js'
 const el=id=>document.getElementById(id)
 function set(id,text){
+  text=numeric(text)
   const node=el(id)
   if(node.textContent!==text)node.textContent=text
 }
@@ -8,9 +10,10 @@ const distance=v=>v<.01?(v*1000).toFixed(2)+' mm':(v*100).toFixed(1)+' cm'
 export function balanceDisplay(origin,reference){
   const canvas=el('massPlot'),ctx=canvas.getContext('2d')
   let trace=[[0,0]],peak=0,last=-1,step=.04
-  set('reference',reference||'Custom pose')
+
   el('reference').className=reference?.startsWith('Held ')?'held':''
   return function paint({poseTest:t,analysis,angles},center){
+    set('reference',reference?status(reference):translate('Custom pose'))
     const x=center.x-origin.x,y=origin.z-center.z
     const drift=Math.hypot(x,y)
     peak=Math.max(peak,drift)
@@ -50,9 +53,9 @@ export function balanceDisplay(origin,reference){
     set('swaySpeed',distance(t.sway)+'/s')
     set('peakDrift',distance(peak))
     set('massHeight',distance(center.y))
-    set('overBase',t.margin===null?'No contact':t.margin<.001?'Inside':distance(t.margin)+' outside')
-    set('shapeState',t.driftAt==null?'In range':'Drift at '+t.driftAt.toFixed(2)+' s')
-    set('supportState',t.failure|| (t.driftAt!=null?'Pose drift':t.growing?'Growing drift':t.seconds>=t.duration?'Holding steady':'Holding'))
+    set('overBase',t.margin===null?translate('No contact'):t.margin<.001?translate('Inside'):distance(t.margin)+' '+translate('outside'))
+    set('shapeState',t.driftAt==null?translate('In range'):translate('Drift at')+' '+t.driftAt.toFixed(2)+' s')
+    set('supportState',status(t.failure||'')|| (t.driftAt!=null?translate('Pose drift'):t.growing?translate('Growing drift'):t.seconds>=t.duration?translate('Holding steady'):translate('Holding')))
     el('supportState').className=t.failure||t.driftAt!=null||t.growing?'drifting':'held'
     const pair=pattern=>['_l','_r'].map(side=>Math.round(analysis.sites.reduce((v,s)=>v+(pattern.test(s.name)&&s.name.endsWith(side)?s.normal:0),0))).join(' / ')+' N'
     const high=analysis.rows.filter(m=>m.value>.95).length
@@ -77,7 +80,7 @@ export function balanceDisplay(origin,reference){
     if(t.shoulder){
       const {offset,rotation,passive,muscle,bias}=t.shoulder
       el('saluteInfo').hidden=t.name!=='Upward Salute'
-      set('handOffset',(Math.abs(offset)*100).toFixed(1)+' cm '+(offset<0?'back':'ahead'))
+      set('handOffset',(Math.abs(offset)*100).toFixed(1)+' cm '+(offset<0?translate('back'):translate('ahead')))
       set('armTurn',rotation.map(v=>Math.round(v)+'°').join(' / '))
       set('armBias',bias.toFixed(2))
       set('armMuscle',muscle.toFixed(2))
@@ -93,6 +96,6 @@ export function balanceDisplay(origin,reference){
     set('rmsError',distance(t.peak))
     const part=t.farthest?.slice(0,-2)
     const names={thigh:'hip',shin:'knee',foot:'ankle',upper_arm:'shoulder',forearm:'elbow',hand:'wrist'}
-    set('worstPoint',names[part]?(t.farthest.endsWith('_l')?'Left ':'Right ')+names[part]:t.farthest||'—')
+    set('worstPoint',names[part]?translate((t.farthest.endsWith('_l')?'Left ':'Right ')+names[part]):translate(t.farthest==='head'?'Head':t.farthest==='pelvis'?'Pelvis':t.farthest||'—'))
   }
 }

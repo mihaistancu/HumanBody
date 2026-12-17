@@ -1,3 +1,4 @@
+import {t,status as resultLabel} from './i18n.js'
 import results from './ratings.js'
 import {poses,catalog,vec} from './pose.js'
 import {views} from './view.js'
@@ -50,10 +51,10 @@ const normalize=text=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLow
 export function posePicker(el,rig,saved,current,showAll,onChoose){
   const search=document.createElement('input')
   search.type='search'
-  search.placeholder='Find a pose or Sanskrit name'
-  search.setAttribute('aria-label','Find a pose')
+  search.placeholder=t('Find a pose or Sanskrit name')
+  search.setAttribute('aria-label',t('Find a pose'))
   const groups=document.createElement('select')
-  groups.setAttribute('aria-label','Pose category')
+  groups.setAttribute('aria-label',t('Pose category'))
   const list=document.createElement('div')
   list.className='pose-results'
   el.append(search,groups,list)
@@ -61,16 +62,17 @@ export function posePicker(el,rig,saved,current,showAll,onChoose){
   const names=showAll?[...Object.keys(saved),...library]:library.filter(name=>held(results[name]))
   const entries=names.map(name=>{
     const {group,sanskrit,aliases,view}=catalog[name]||{group:'Saved poses',sanskrit:'',view:saved[name].view,aliases:''}
-    return {name,group,sanskrit,view,terms:normalize([name,sanskrit,aliases].join(' '))}
+    const display=catalog[name]?t(name):name
+    return {name,display,group,sanskrit,view,terms:normalize([display,name,sanskrit,aliases].join(' '))}
   })
-  groups.add(new Option('All categories ('+entries.length+')',''))
+  groups.add(new Option(t('All categories')+' ('+entries.length+')',''))
   if(showAll){
     const passed=library.filter(name=>held(results[name])).length
-    groups.add(new Option('✓ Held 90 seconds ('+passed+')','held'))
-    groups.add(new Option('△ No 90-second hold ('+(library.length-passed)+')','failed'))
+    groups.add(new Option(t('✓ Held 90 seconds')+' ('+passed+')','held'))
+    groups.add(new Option(t('△ No 90-second hold')+' ('+(library.length-passed)+')','failed'))
   }
   for(const group of new Set(entries.map(e=>e.group))){
-    groups.add(new Option(group+' ('+entries.filter(e=>e.group===group).length+')',group))
+    groups.add(new Option(t(group)+' ('+entries.filter(e=>e.group===group).length+')',group))
   }
   function render(){
     list.replaceChildren()
@@ -79,23 +81,23 @@ export function posePicker(el,rig,saved,current,showAll,onChoose){
       groups.value==='held'&&held(results[e.name])||
       groups.value==='failed'&&poses[e.name]&&!held(results[e.name]))&&query.split(' ').every(word=>e.terms.includes(word)))
     if(query){
-      const rank=e=>normalize(e.name)===query||normalize(e.sanskrit)===query?0:e.terms.startsWith(query)?1:2
+      const rank=e=>normalize(e.display)===query||normalize(e.name)===query||normalize(e.sanskrit)===query?0:e.terms.startsWith(query)?1:2
       matches.sort((a,b)=>rank(a)-rank(b))
     }
     let previous
-    for(const {name,group,sanskrit,view} of matches){
+    for(const {name,display,group,sanskrit,view} of matches){
       if(!query&&!groups.value&&previous!==group){
         const label=document.createElement('b')
-        label.textContent=group
+        label.textContent=t(group)
         list.append(label)
         previous=group
       }
       const b=document.createElement('button')
-      b.setAttribute('aria-label',name)
+      b.setAttribute('aria-label',display)
       const title=document.createElement('span')
-      title.textContent=name
+      title.textContent=display
       const secondary=document.createElement('small')
-      secondary.textContent=sanskrit||group
+      secondary.textContent=sanskrit||t(group)
       const text=document.createElement('div')
       text.append(title,secondary)
       b.append(miniature(rig,name,poses[name]||saved[name].angles,view),text)
@@ -104,8 +106,8 @@ export function posePicker(el,rig,saved,current,showAll,onChoose){
         const result=Object.hasOwn(results,name)?results[name]:null
         const ok=held(result)
         status.className='poseStatus '+(ok?'held':result?'drifting':'')
-        status.textContent=ok?'✓ '+result:result?'△ Drift / loss':'Unrated'
-        b.title=result||'Saved pose'
+        status.textContent=ok?'✓ '+resultLabel(result):result?t('△ Drift / loss'):t('Unrated')
+        b.title=result?resultLabel(result):t('Saved pose')
         b.setAttribute('aria-description',b.title)
         b.append(status)
       }
@@ -113,7 +115,7 @@ export function posePicker(el,rig,saved,current,showAll,onChoose){
       b.onclick=()=>onChoose(name)
       list.append(b)
     }
-    if(!matches.length)list.textContent='No poses found in this category'
+    if(!matches.length)list.textContent=t('No poses found in this category')
     list.scrollTop=0
   }
   groups.onchange=search.oninput=render
