@@ -4,13 +4,12 @@
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kinetica · Pose Studio</title>
   <link rel="icon" href="./mark.svg">
-  <script type="module" crossorigin src="./assets/index-0-pFL4Yi.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CDniY8LW.css">
+  <script type="module" crossorigin src="./assets/index-BJpPossZ.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-B-MoMI6x.css">
 </head>
 <body>
   <header>
     <div class="brand"><img src="./mark.svg" alt="">Kinetica</div>
-    <span class="divider"></span><span class="studio">Pose Studio</span>
     <div class="spacer"></div>
     <button id="help" title="How it works"><i data-i="CircleHelp"></i><span>How it works</span></button>
     <button id="settings" title="Model settings"><i data-i="Settings2"></i><span>Model settings</span></button>
@@ -20,17 +19,15 @@
   <main>
     <section id="workspace" aria-label="Pose editor">
       <div id="view"></div>
-      <div id="markers"></div>
+      <div id="markers" hidden></div>
       <div class="top-left">
         <div class="relative">
-          <button class="floating" id="pose" aria-expanded="false"><i data-i="PersonStanding"></i><span id="poseName">Warrior II</span><i data-i="ChevronDown"></i></button>
+          <button class="floating" id="pose" aria-expanded="false"><i data-i="PersonStanding"></i><span id="poseName">Mountain</span><i data-i="ChevronDown"></i></button>
           <div class="dropdown" id="poses" hidden></div>
         </div>
         <div class="floating history">
           <button id="undo" title="Undo (⌘Z)"><i data-i="Undo2"></i></button>
           <button id="redo" title="Redo (⌘⇧Z)"><i data-i="Redo2"></i></button>
-          <span class="divider"></span>
-          <button id="reset" title="Reset pose"><i data-i="RotateCcw"></i></button>
         </div>
       </div>
       <div class="top-right">
@@ -40,6 +37,63 @@
         </div>
         <button id="expand" class="floating" title="Expand workspace"><i data-i="Maximize"></i></button>
       </div>
+      <details id="balancePanel" open hidden>
+        <summary>Balance <span id="clockTime"></span></summary>
+        <div class="balanceContent">
+          <div class="readout"><b id="supportState"></b><span id="plotRange"></span></div>
+          <section id="saluteChoice" hidden>
+            <label for="armMode">Muscle control</label>
+            <select id="armMode"><option value="hands">Hand feedback · 60 s</option><option value="original">Original · 3.40 s</option></select>
+            <small id="controlNote">Same muscles and starting pose. Changing control restarts the hold.</small>
+          </section>
+          <canvas width="340" height="204" id="massPlot" role="img" aria-label="Center of mass trail seen from above, forward is up"></canvas>
+          <div class="plotKey">○ Start <span>● Center of mass</span></div>
+          <div>Drift <strong id="currentDrift"></strong></div>
+          <div title="Horizontal distance traveled by the center of mass per second over the last five seconds">Sway speed <strong id="swaySpeed"></strong></div>
+          <div>Peak drift <strong id="peakDrift"></strong></div>
+          <div>Height <strong id="massHeight"></strong></div>
+          <div>Support <strong id="overBase"></strong></div>
+          <div>Posture <strong id="shapeState"></strong></div>
+          <div title="Muscle paths above 95% activation">Near maximum <strong id="highDrive"></strong></div>
+          <section id="warriorStats" hidden>
+            <h3>Head and hand alignment</h3>
+            <div>Head turn from start <strong id="headChange"></strong></div>
+            <div>Neck side bend <strong id="neckBend"></strong></div>
+            <div id="upperChangeRow" hidden>Arm turn L / R <strong id="upperChange"></strong></div>
+            <div id="jointChangeRow" hidden>Neck joint drift <strong id="jointChange"></strong></div>
+            <div id="neckLimitRow" hidden>Neck limit load <strong id="neckLimit"></strong></div>
+            <div title="Angle away from horizontal, measured from wrist to middle finger">Hands off axis L / R <strong id="handAim"></strong></div>
+            <div title="Largest change in knuckle angle, excluding thumbs">Finger drift <strong id="fingerDrift"></strong></div>
+          </section>
+          <section id="armStats" hidden>
+            <h3>Right hand vs shoulder</h3>
+            <div>Position <strong id="handOffset"></strong></div>
+            <div>Arm turn L / R <strong id="armTurn"></strong></div>
+            <details><summary>Shoulder forces</summary>
+              <h3>Right flexion · N·m</h3>
+              <div>Gravity &amp; motion <strong id="armBias"></strong></div>
+              <div>All muscles <strong id="armMuscle"></strong></div>
+              <div>Of which chest stretch <strong id="armStretch"></strong></div>
+              <small>Positive values increase flexion. Chest stretch is passive tension in the pectoralis major. Joint resistance and contact forces are separate.</small>
+              <p id="reverseInfo">With Original, the right palm unloads as the arms rotate. Compare the left and right hand loads with Whole body.</p>
+              <p id="saluteInfo">The original controller lets stretched chest muscles pull the hands forward. Hand feedback uses muscle tension and hand position to adjust the opposing pull. An artificial 50% reduction in passive pull caused drift at 0.80 s. Neither live option changes muscle properties.</p>
+            </details>
+          </section>
+          <h3>Load · left / right</h3>
+          <div>Hands <strong id="handsLoad"></strong></div>
+          <div>Pelvis <strong id="pelvisLoad"></strong></div>
+          <div>Shins <strong id="shinLoad"></strong></div>
+          <div>Feet <strong id="feetLoad"></strong></div>
+          <details><summary>More details</summary>
+            <div>Big toes <strong id="toeLoads"></strong></div>
+            <div>Arches <strong id="archBends"></strong></div>
+            <div>Peak RMS <strong id="rmsError"></strong></div>
+            <div>Largest error <strong id="worstError"></strong></div>
+            <div>Farthest <strong id="worstPoint"></strong></div>
+            <h3>Library result</h3><div id="reference"></div>
+          </details>
+        </div>
+      </details>
       <div id="loading"><span></span>Loading anatomy…</div>
       <div class="toolbar floating">
         <button id="orbit" title="Orbit model" class="active"><i data-i="Orbit"></i></button>
@@ -59,7 +113,7 @@
     </section>
     <aside>
       <section id="controls">
-        <div class="heading"><i data-i="ScanLine"></i><h2>Joint controls</h2><button id="handles" title="Hide joint markers"><i data-i="Eye"></i></button></div>
+        <div class="heading"><i data-i="ScanLine"></i><h2>Joint controls</h2><button id="handles" class="off" title="Show joint markers"><i data-i="EyeOff"></i></button></div>
         <label class="picker"><select id="joint" aria-label="Selected joint"></select><i data-i="ChevronDown"></i></label>
         <div id="sliders"></div>
       </section>
@@ -69,7 +123,7 @@
         <div id="rows"></div>
         <button id="all">View all muscles<i data-i="ArrowUpRight"></i></button>
       </section>
-      <button id="note"><i data-i="Info"></i><span>Estimates based on static loads</span></button>
+      <button id="note"><i data-i="Info"></i><span>Live physics</span></button>
     </aside>
   </main>
   <dialog><div class="heading"><h2></h2><button id="close" title="Close"><i data-i="X"></i></button></div><div id="dialogBody"></div></dialog>
