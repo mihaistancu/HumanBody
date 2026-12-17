@@ -17,12 +17,14 @@ const icon=name=>createElement(icons[name])
 document.querySelectorAll('[data-i]').forEach(i=>i.replaceWith(icon(i.dataset.i)))
 document.querySelectorAll('button[title]').forEach(b=>b.setAttribute('aria-label',b.title))
 const localizePage=bindText(document.body)
-const languageMenu=$('#language')
+const languageButton=$('#language')
+const languageNames={en:'English',fr:'Français',ro:'Română'}
 function applyLanguage(code){
   setLanguage(code)
   document.documentElement.lang=language
-  languageMenu.value=language
   localizePage()
+  $('#language img').src='./flags/'+language+'.svg'
+  languageButton.setAttribute('aria-label',t('Language')+' · '+languageNames[language])
   $('#controls h2').dataset.target=t('Target')
 }
 let initialLanguage=navigator.languages?.map(code=>code.split('-')[0]).find(code=>['en','fr','ro'].includes(code))
@@ -417,11 +419,28 @@ function loadPose(name){
   switchPose(next)
 }
 function setup(){
-  languageMenu.disabled=false
-  languageMenu.onchange=()=>{
-    applyLanguage(languageMenu.value)
+  languageButton.disabled=false
+  menu('#language','#languageMenu',(_,panel)=>{
+    for(const [code,name] of Object.entries(languageNames)){
+      const option=button('',()=>{
+        closeMenus()
+        if(code!==language)changeLanguage(code)
+        languageButton.focus()
+      })
+      const flag=new Image(24,16)
+      flag.alt=''
+      flag.src='./flags/'+code+'.svg'
+      option.append(flag)
+      option.lang=code
+      option.title=name
+      option.setAttribute('aria-label',name)
+      option.setAttribute('aria-pressed',String(code===language))
+      panel.append(option)
+    }
+  })
+  function changeLanguage(code){
+    applyLanguage(code)
     try {localStorage.setItem('body-language',language)}catch{}
-    closeMenus()
     $('#toast').hidden=true
     $('#joint').replaceChildren()
     $('#markers').replaceChildren()
@@ -516,6 +535,7 @@ function setup(){
   document.onkeydown=e=>{
     if(dialog.open)return
     if(e.key==='Escape'){
+      if(!$('#languageMenu').hidden)languageButton.focus()
       closeMenus()
       if(document.body.classList.contains('expanded'))$('#expand').click()
     }
