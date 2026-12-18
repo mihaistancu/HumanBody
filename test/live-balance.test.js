@@ -163,6 +163,7 @@ test('Warrior I settles and stays supported beyond the previous late fall',async
 })
 
 for(const [name,supports] of [
+  ['Reclining Hero',['scapula_l','scapula_r','foot_l','foot_r','thigh_l','thigh_r','head']],
   ['Goddess',['foot_l','foot_r']],
   ['Downward-Facing Dog',['palm_l','palm_r','foot_l','foot_r']],
   ['Child’s Pose',['shin_l','shin_r','foot_l','foot_r']],
@@ -209,6 +210,12 @@ for(const [name,supports] of [
         const [left,right]=['l','r'].map(side=>a.sites.find(s=>s.name===id+'_'+side))
         assert.ok(left.normal>120&&right.normal>120&&Math.abs(left.normal-right.normal)<10)
         if(id==='palm')assert.ok(left.loads.hand_l>100&&right.loads.hand_r>100)
+      }
+    }
+    if(name==='Reclining Hero'&&i>50){
+      for(const id of ['scapula','foot','thigh']){
+        const [left,right]=['l','r'].map(side=>a.sites.find(s=>s.name===id+'_'+side)?.normal)
+        assert.ok(Math.abs(left-right)<10)
       }
     }
     if(name==='Goddess'&&i>50){
