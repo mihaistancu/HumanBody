@@ -3,7 +3,7 @@ import points from '../src/equilibria.json' with {type:'json'}
 import {trainingBody} from './rollout.js'
 import {warriorStart} from './warrior-start.js'
 import {balanceDrive,musclePairs} from '../src/body-control.js'
-import {markerError} from '../src/pose-hold.js'
+import {markerError,restForRig} from '../src/pose-hold.js'
 import {prepareSupport} from '../src/pose-support.js'
 import {solve} from './static-fit.js'
 import lib from '../src/verified-holds.json' with {type:'json'}
@@ -88,8 +88,9 @@ export function refitLimit(name,candidate,axis,degrees,recruit=true){
    const e=sim.directEnvironment(),error=markerError(e)
    const clearance={[axis]:degrees}
    if(symmetric(name))clearance[axis.replace(/_([lr])_/,(_,s)=>s==='l'?'_r_':'_l_')]=degrees
-   e.initializeRest(rest)
-   const fit=recruit?solve(e,{search:true,precision:true,clearance,armPenalty:65}):structuredClone(rest)
+   const seed=restForRig(e,rest)
+   e.initializeRest(seed)
+   const fit=recruit?solve(e,{search:true,precision:true,clearance,armPenalty:65}):structuredClone(seed)
    if(!recruit)for(const [i,a] of e.axes.entries()){
      if(!clearance[a.name])continue
      const [lo,hi]=a.range

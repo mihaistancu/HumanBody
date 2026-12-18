@@ -163,6 +163,8 @@ test('Warrior I settles and stays supported beyond the previous late fall',async
 })
 
 for(const [name,supports] of [
+  ['Goddess',['foot_l','foot_r']],
+  ['Eagle',['foot_l']],
   ['Crocodile',['pelvis','torso']],
   ['One-Legged Mountain',['foot_l']],
   ['Pigeon Stretch',['thigh_l','foot_l','foot_r']]
@@ -192,7 +194,11 @@ for(const [name,supports] of [
     assert.ok(trace>1+2*Math.cos(5*Math.PI/180))
     for(const k of hands)assert.ok(Math.abs(d.qpos[k]-rest.pose[k])<10*Math.PI/180,axes[k-7].name)
     for(let k=0;k<d.nefc;k++)if(d.efc_type[k]===3)assert.ok(Math.abs(d.efc_force[k])<1)
-    if(name==='One-Legged Mountain'){
+    if(name==='Goddess'&&i>50){
+      const [left,right]=supports.map(id=>a.sites.find(s=>s.name===id)?.normal)
+      assert.ok(left>300&&right>300&&Math.abs(left-right)<10)
+    }
+    if(['One-Legged Mountain','Eagle'].includes(name)){
       assert.ok(d.xpos[raised]>.2)
       if(i>50)assert.ok(a.sites.some(s=>s.name==='foot_l'&&s.normal>600))
       for(const j of arms)armTurn=Math.max(armTurn,Math.abs(d.qpos[j]-rest.pose[j])*180/Math.PI)
@@ -201,6 +207,25 @@ for(const [name,supports] of [
     if(i>50)for(const id of supports)assert.ok(a.sites.some(s=>s.name===id&&s.normal>20))
     if(i>=3750)assert.ok(r.sway<.001)
   }
-  if(name==='One-Legged Mountain')t.diagnostic('Upper arm rotation '+armTurn.toFixed(2))
+  if(['One-Legged Mountain','Eagle'].includes(name))t.diagnostic('Upper arm rotation '+armTurn.toFixed(2))
   assert.equal(session.reason,'Held 90 s')
+})
+
+test('Eagle can refit an older muscle seed after enabling the finger tendons',async t=>{
+  const {restForRig}=await import('../src/pose-hold.js')
+  const {refitLimit}=await import('../training/issue-fit.js')
+  const sim=trainingBody('Eagle',{pad:.001})
+  t.after(()=>sim.dispose())
+  const e=sim.directEnvironment()
+  const rest={pose:Array.from(e.data.qpos),drive:Array(e.actions.length).fill(.05)}
+  const control={fingerPaths:true}
+  const extended=trainingBody('Eagle',{pad:.001,...control})
+  t.after(()=>extended.dispose())
+  const target=extended.directEnvironment()
+  const seed=restForRig(target,rest)
+  assert.ok(seed.drive.length>rest.drive.length)
+  assert.deepEqual(seed.drive.slice(0,rest.drive.length),rest.drive)
+  assert.ok(seed.drive.slice(rest.drive.length).every(x=>x===0))
+  assert.equal(restForRig({muscles:[...e.muscles,{ids:['unexpected']}]},rest),rest)
+  assert.doesNotThrow(()=>refitLimit('Eagle',{control,rest},'hand_l_deviation',3,false))
 })

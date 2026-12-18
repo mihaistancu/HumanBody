@@ -7,11 +7,11 @@ export function eligible(name,r,duration=90){
  const l=r.loads
  const both=id=>l[id+'_r']>5&&l[id+'_l']>5
  if(['Cobra','Upward-Facing Dog','Plank','Downward-Facing Dog','Four-Limbed Staff','Reverse Tabletop','Tabletop','Cat','Cow'].includes(name)&&!both('palm'))return false
- if(['Upward-Facing Dog','Plank','Downward-Facing Dog','Four-Limbed Staff','Reverse Tabletop','Warrior II','Mountain','Chair','Star','T-pose'].includes(name)&&!both('foot'))return false
+ if(['Upward-Facing Dog','Plank','Downward-Facing Dog','Four-Limbed Staff','Reverse Tabletop','Warrior II','Mountain','Chair','Goddess','Star','T-pose'].includes(name)&&!both('foot'))return false
  if(['Tabletop','Cat','Cow'].includes(name)&&!both('shin'))return false
  if(name==='Eight-Angle'&&(!both('palm')||Object.keys(l).some(k=>/^(pelvis|shin|thigh|foot)/.test(k))))return false
  if(name==='Revolved Head to Knee'&&!(l.pelvis>30&&l.foot_r>5&&l.shin_l>5))return false
- if(name==='One-Legged Mountain'&&!(l.foot_l>600&&!l.foot_r))return false
+ if(['One-Legged Mountain','Eagle'].includes(name)&&!(l.foot_l>600&&!l.foot_r))return false
  if(name==='Cobra'&&!(l.pelvis>30))return false
  if(name==='Sphinx'&&!['l','r'].every(s=>(l['forearm_'+s]||0)+(l['radius_'+s]||0)>5))return false
  return true

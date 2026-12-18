@@ -85,6 +85,14 @@ function propose(name,row,index){
        control.body.handWeight=pick([30,120,600])
        const thumb=pick([60,600,1200])
        control.body.axisWeight={...control.body.axisWeight,thumb_01_r_flexion:thumb,thumb_01_l_flexion:thumb}
+       if(stable.r.maxWrist>=10){
+         const gains=control.body.axisGain??={}
+         gains.hand=pick([2,4,8,12,20])
+         if(stable.rest&&stable.r.limitAxis?.startsWith('hand_')){
+           const fit=refitLimit(name,{control,rest:stable.rest},stable.r.limitAxis,3,true)
+           if(fit)return fit
+         }
+       }
        return {control,rest:stable.rest,method:'hand recruitment'}
      }
    }

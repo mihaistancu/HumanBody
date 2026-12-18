@@ -7,14 +7,22 @@ import {stance} from './stance.js'
 import stand from './stance.json' with {type:'json'}
 import hold from './hold-preview.json' with {type:'json'}
 
+// Older saved starts predate the optional neck and finger actuators.
+// Only extend known appended paths. Never truncate or reorder muscle commands.
+export function restForRig(e,rest){
+  if(!rest||rest.drive.length>=e.muscles.length)return rest
+  const extra=e.muscles.slice(rest.drive.length)
+  if(!extra.every(m=>/^(longus_capitis|extensor_digitorum|flexor_digitorum)/.test(m.ids[0])))return rest
+  return {...rest,drive:[...rest.drive,...Array(extra.length).fill(0)]}
+}
+
 export function poseControl(sim,e,rest,name,tiltLimit){
+  rest=restForRig(e,rest)
   const {data:d,feet,axes}=e
   const at=(i,k)=>d.xpos[feet[i]*3+k]
   const legs=feet.map((_,i)=>at(i,1)<.145)
   const single=legs[1]&&!legs[0]&&sim.hipHeight>.55
-  let seed=rest??prepareSupport(sim,e,['Tabletop','Cat','Cow'].includes(name),tiltLimit)
-  if(rest&&e.muscles.length>rest.drive.length&&e.muscles.slice(rest.drive.length).every(m=>/^(longus_capitis|extensor_digitorum|flexor_digitorum)/.test(m.ids[0])))
-    rest=seed={...rest,drive:[...rest.drive,...Array(e.muscles.length-rest.drive.length).fill(0)]}
+  const seed=rest??prepareSupport(sim,e,['Tabletop','Cat','Cow'].includes(name),tiltLimit)
   e.initializeRest(seed)
   const center=sim.center
   const net=footNetwork({...(single?hold:stand),resolveSupport:true,recovery:null},axes)
