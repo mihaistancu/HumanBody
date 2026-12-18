@@ -201,6 +201,7 @@ for(const [name,supports] of [
   ['Thread the Needle',['shin_l','shin_r','palm_l','palm_r']],
   ['Easy Pose',['pelvis','foot_l','foot_r']],
   ['Lotus',['pelvis','shin_r']],
+  ['Half Lotus',['pelvis','foot_r']],
   ['Bird Dog',['palm_r','shin_l']],
   ['Airplane',['foot_l']],
   ['Reclining Hero',['scapula_l','scapula_r','foot_l','foot_r','thigh_l','thigh_r','head']],
@@ -642,6 +643,17 @@ for(const [name,supports] of [
       assert.ok(d.xpos[3*byId.toes_r]>0&&d.xpos[3*byId.toes_l]<0)
       if(i%100===0)assert.ok(floorSamples().filter(p=>/^(foot|arch|hallux|toes)_/.test(p.id)).every(p=>p.at.y>.01))
       assert.ok(d.qpos[61]>2.4&&d.qpos[71]>2.3)
+      assert.ok(a.sites.every(s=>s.normal<=5||supports.includes(s.name)))
+      assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
+      for(const [k,axis] of axes.entries())
+        assert.ok(Math.abs(d.qpos[k+7]-rest.pose[k+7])<Math.PI/180,axis.name)
+    }
+    if(name==='Half Lotus'){
+      const [seat,foot]=supports.map(id=>a.sites.find(s=>s.name===id).normal)
+      assert.ok(seat>550&&foot>85)
+      const {byId,floorSamples}=sim.directEnvironment()
+      assert.ok(d.xpos[3*byId.toes_l]<0&&d.qpos[71]>2.4)
+      if(i%100===0)assert.ok(floorSamples().filter(p=>/^(foot|arch|hallux|toes)_l/.test(p.id)).every(p=>p.at.y>.015))
       assert.ok(a.sites.every(s=>s.normal<=5||supports.includes(s.name)))
       assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
       for(const [k,axis] of axes.entries())
