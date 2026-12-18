@@ -163,6 +163,7 @@ test('Warrior I settles and stays supported beyond the previous late fall',async
 })
 
 for(const [name,supports] of [
+  ['Handstand',['palm_l','palm_r']],
   ['Reclining Hero',['scapula_l','scapula_r','foot_l','foot_r','thigh_l','thigh_r','head']],
   ['Goddess',['foot_l','foot_r']],
   ['Downward-Facing Dog',['palm_l','palm_r','foot_l','foot_r']],
@@ -188,6 +189,16 @@ for(const [name,supports] of [
   const raised=sim.directEnvironment().byId.foot_r*3+1
   const arms=axes.flatMap((a,i)=>/^upper_arm_._rotation$/.test(a.name)?[i+7]:[])
   let armTurn=0
+  const palmStarts=[]
+  if(name==='Handstand'){
+    const {byId,floorSamples}=sim.directEnvironment()
+    assert.ok(floorSamples()[0].at.y>=-.003)
+    for(const side of ['l','r']){
+      const j=3*byId['hand_'+side],f=3*byId['middle_01_'+side]
+      const yaw=()=>Math.atan2(d.xpos[f+2]-d.xpos[j+2],d.xpos[f]-d.xpos[j])
+      palmStarts.push({j,x:d.xpos[j],z:d.xpos[j+2],yaw,start:yaw()})
+    }
+  }
   const headStart=d.xmat.slice(head*9,head*9+9)
   const hands=axes.flatMap((a,i)=>/^(radius|hand|index|middle|ring|little|thumb)_/.test(a.id)?[i+7]:[])
   for(let i=0;i<4500;i++){
@@ -199,6 +210,19 @@ for(const [name,supports] of [
     assert.ok(trace>1+2*Math.cos(5*Math.PI/180))
     for(const k of hands)assert.ok(Math.abs(d.qpos[k]-rest.pose[k])<10*Math.PI/180,axes[k-7].name)
     for(let k=0;k<d.nefc;k++)if(d.efc_type[k]===3)assert.ok(Math.abs(d.efc_force[k])<1)
+    if(name==='Handstand'){
+      const [l,r]=supports.map(id=>a.sites.find(s=>s.name===id)?.normal)
+      assert.ok(l>300&&r>300&&Math.abs(l-r)<10)
+      assert.ok(a.sites.every(s=>s.normal<=5||supports.includes(s.name)))
+      assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
+      for(const {j,x,z,yaw,start} of palmStarts){
+        assert.ok(Math.hypot(d.xpos[j]-x,d.xpos[j+2]-z)<.005)
+        assert.ok(Math.cos(yaw()-start)>Math.cos(Math.PI/180))
+      }
+      for(const [k,axis] of axes.entries()){
+        assert.ok(Math.abs(d.qpos[k+7]-rest.pose[k+7])<Math.PI/180,axis.name)
+      }
+    }
     if(name==='Child’s Pose'&&i>50){
       for(const id of ['palm','shin','foot']){
         const [left,right]=['l','r'].map(side=>a.sites.find(s=>s.name===id+'_'+side)?.normal)

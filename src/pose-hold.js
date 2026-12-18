@@ -1,3 +1,4 @@
+import {muscleFeedback} from './muscle-feedback.js'
 import {warriorAlignment} from './warrior-alignment.js'
 import {bodyControl,balanceDrive,musclePairs} from './body-control.js'
 import {armControl,shoulderReadout} from './arm-control.js'
@@ -111,7 +112,8 @@ export function poseHold(sim,name,candidate,continuous=false,duration=15,control
     balanceDrive(drive,musclePairs(e.muscles),1)
     policy.reset(()=>e.initializeRest({pose,drive}))
   }
-  if(control?.body)e.coordinateBody=bodyControl(e,control.body)
+  if(control?.linear)e.coordinateBody=muscleFeedback(e,rest,control.linear)
+  else if(control?.body)e.coordinateBody=bodyControl(e,control.body)
   else if(control)e.coordinateArms=armControl(e,control)
   const alignment=['Warrior II','Star','T-pose','Reverse Warrior','Warrior I'].includes(name)?warriorAlignment(e):null
   let orientation

@@ -119,7 +119,12 @@ export function simulation(mj,rig,hulls,initial,offset,kg=70,load=0,volumes={}){
       actions.fill(0)
       mj.mj_forward(m,d)
     }
+    let syncMuscles=false
     function advanceMuscles(){
+      if(syncMuscles){
+        mj.mj_fwdPosition(m,d)
+        mj.mj_fwdVelocity(m,d)
+      }
       drive.excite(actions,options.plasticity)
       mj.mj_step(m,d)
     }
@@ -148,10 +153,14 @@ export function simulation(mj,rig,hulls,initial,offset,kg=70,load=0,volumes={}){
       })
       return {required:d.qfrc_inverse.slice(),bounds}
     }
-    function initializeRest({pose,drive:values}){
+    function initializeRest({pose,drive:values,fitLengths=false}){
       if(pose.length!==d.qpos.length||values.length!==actions.length)throw Error('Rest pose rig mismatch')
       reset()
       d.qpos.set(pose)
+      // New equilibrium fits use tendon lengths at the fitted angles before
+      // computing the initial forces. Preserve legacy replay conditions.
+      syncMuscles=fitLengths
+      if(fitLengths)mj.mj_forward(m,d)
       actions.set(values)
       drive.muscles.forEach((m,i)=>m.value=values[i])
       drive.excite(actions)

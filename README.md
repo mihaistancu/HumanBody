@@ -11,7 +11,7 @@ Use Node.js 24 and run `npm ci`, then `npm run dev`. Open the URL printed by Vit
 Choose English, Français or Română in the header. The app starts in a supported browser language and remembers your selection. Pose and muscle searches also accept English names and omit accents. Switching languages keeps the current simulation running.
 
 - Start in Mountain. Use the eye beside **Joint controls** to show joint markers. Drag a marker or use the joint selector and sliders to edit a target.
-- **Model settings → Show all poses** includes all 125 presets, their hold results and any poses saved in this browser. The public site defaults to the 43 presets with recorded 90-second holds.
+- **Model settings → Show all poses** includes all 125 presets, their hold results and any poses saved in this browser. The public site defaults to the 44 presets with recorded 90-second holds.
 - **Model settings → Show balance panel** displays live drift, sway and support readings. Both settings default to on during development. Your browser remembers each choice.
 - Drag the background to orbit. Switch to the hand tool to pan. Scroll to zoom. Click a visible structure for its name. Hover over a ranked group to see it through the surrounding tissue.
 - Sliders and joint handles stop at contact. A message identifies the two parts involved. Move away from contact or adjust another joint to continue. A saved pose that fails the current collision check stays in storage and cannot replace the current pose.
@@ -33,6 +33,12 @@ The [hold controller](src/pose-hold.js) runs with assistance disabled. A recorde
 The [transition controller](src/goals.js) is retained for experiments. The public pose picker starts each hold independently.
 
 [Muscle recruitment](src/muscle-drive.js) uses the instantaneous moment arms of 200 tensile paths through the rig’s attachment and intermediate points. A bounded least-squares solve distributes requested torque over paths. Activation builds and decays over time. Length, speed, elasticity and optional plastic set affect the tension applied back to the bones. The color map shows activation, excluding passive force and assist motors. Nominal stress is tension divided by estimated mean area (resting mesh volume divided by reference path length) where available. The visible tissue follows the skeleton through skinning. The model has no volumetric tissue deformation or detailed contact between muscle fibers. Strength, inertia and material parameters are illustrative. These estimates have no clinical validation.
+
+### Handstand
+
+The fitted start aligns the shoulders and palms and balances joint moments with bounded muscle activation. The [local feedback controller](src/muscle-feedback.js) uses joint and root positions, velocities and muscle activation every 20 ms. It changes excitation only. The physics engine computes floor forces and all motion. This is a hold from a fitted start. Entry, large disturbances and human endurance are unverified.
+
+Reproduce the 90-second check with `node --test --test-name-pattern=Handstand test/live-balance.test.js`. For offline refitting, `node training/fit-handstand.js` starts from the saved one-second seed, solves for symmetric posture and activation, and fits a linear quadratic regulator to local simulations. Its output in `test-results/equilibrium/handstand-candidate.json` requires independent replay before use. The contact estimate is specific to the reference mass and floor.
 
 ## Neural prediction experiments
 
