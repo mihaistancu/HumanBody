@@ -164,6 +164,7 @@ test('Warrior I settles and stays supported beyond the previous late fall',async
 
 for(const [name,supports] of [
   ['Handstand',['palm_l','palm_r']],
+  ['Bird Dog',['palm_r','shin_l']],
   ['Airplane',['foot_l']],
   ['Reclining Hero',['scapula_l','scapula_r','foot_l','foot_r','thigh_l','thigh_r','head']],
   ['Goddess',['foot_l','foot_r']],
@@ -223,6 +224,12 @@ for(const [name,supports] of [
       for(const [k,axis] of axes.entries()){
         assert.ok(Math.abs(d.qpos[k+7]-rest.pose[k+7])<Math.PI/180,axis.name)
       }
+    }
+    if(name==='Bird Dog'){
+      assert.ok(d.xpos[raised]>.30)
+      assert.ok(d.xpos[sim.directEnvironment().byId.hand_l*3+1]>.30)
+      assert.ok(a.sites.every(s=>s.normal<=5||['palm_r','shin_l','foot_l'].includes(s.name)))
+      assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
     }
     if(name==='Airplane'){
       assert.ok(d.xpos[raised]>.6)
