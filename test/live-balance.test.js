@@ -171,6 +171,7 @@ for(const [name,supports] of [
   ['Standing Backbend',['foot_l','foot_r']],
   ['Humble Warrior',['foot_l','foot_r']],
   ['Revolved Chair',['foot_l','foot_r']],
+  ['Garland',['foot_l','foot_r']],
   ['Bird Dog',['palm_r','shin_l']],
   ['Airplane',['foot_l']],
   ['Reclining Hero',['scapula_l','scapula_r','foot_l','foot_r','thigh_l','thigh_r','head']],
@@ -294,6 +295,16 @@ for(const [name,supports] of [
       for(const id of supports)assert.ok(a.sites.some(s=>s.name===id&&s.normal>300))
       assert.ok([9,12,15,18,21].reduce((v,k)=>v+d.qpos[k],0)>.45)
       assert.ok(d.qpos[61]>1.55&&d.qpos[71]>1.55)
+      assert.ok(a.sites.every(s=>s.normal<=5||supports.includes(s.name)))
+      assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
+      for(const [k,axis] of axes.entries())
+        assert.ok(Math.abs(d.qpos[k+7]-rest.pose[k+7])<Math.PI/180,axis.name)
+    }
+    if(name==='Garland'){
+      const [l,r]=supports.map(id=>a.sites.find(s=>s.name===id))
+      assert.ok(Math.abs(l.normal-r.normal)<1&&l.loads.foot_l>300&&r.loads.foot_r>300)
+      assert.ok(l.loads.arch_l>20&&r.loads.arch_r>20)
+      assert.ok(d.qpos[61]>1.85&&d.qpos[71]>1.85)
       assert.ok(a.sites.every(s=>s.normal<=5||supports.includes(s.name)))
       assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
       for(const [k,axis] of axes.entries())
