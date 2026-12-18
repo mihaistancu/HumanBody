@@ -164,6 +164,7 @@ test('Warrior I settles and stays supported beyond the previous late fall',async
 
 for(const [name,supports] of [
   ['Goddess',['foot_l','foot_r']],
+  ['Downward-Facing Dog',['palm_l','palm_r','foot_l','foot_r']],
   ['Child’s Pose',['shin_l','shin_r','foot_l','foot_r']],
   ['Revolved Head to Knee',['pelvis','foot_r','shin_l']],
   ['Eagle',['foot_l']],
@@ -201,6 +202,13 @@ for(const [name,supports] of [
       for(const id of ['palm','shin','foot']){
         const [left,right]=['l','r'].map(side=>a.sites.find(s=>s.name===id+'_'+side)?.normal)
         assert.ok(left>5&&right>5&&Math.abs(left-right)<10)
+      }
+    }
+    if(name==='Downward-Facing Dog'&&i>50){
+      for(const id of ['palm','foot']){
+        const [left,right]=['l','r'].map(side=>a.sites.find(s=>s.name===id+'_'+side))
+        assert.ok(left.normal>120&&right.normal>120&&Math.abs(left.normal-right.normal)<10)
+        if(id==='palm')assert.ok(left.loads.hand_l>100&&right.loads.hand_r>100)
       }
     }
     if(name==='Goddess'&&i>50){
@@ -251,3 +259,24 @@ for(const name of ['Extended Puppy','Lizard','Hero']){
     assert.ok(a.rows.length>0&&a.rows.every(m=>m.value>=0&&m.value<=1))
   })
 }
+
+test('Per-joint contact sensing preserves grouped ground loads and moments',t=>{
+  const name='Downward-Facing Dog'
+  const sim=trainingBody(name,{pad:.001})
+  t.after(()=>sim.dispose())
+  const e=sim.directEnvironment()
+  const session=poseHold(sim,name,starts[name],false,90,{body:{verticalShare:1}})
+  const {analysis:a}=session.advance(.1)
+  assert.equal(a.assistJoint+a.assistMoment,0)
+  const grouped=e.contacts(),individual=e.contacts(true)
+  assert.ok(grouped.length>0&&individual.length>grouped.length)
+  for(const s of grouped){
+    const parts=individual.filter(p=>p.name===s.name)
+    assert.ok(parts.every(p=>Number.isInteger(e.byId[p.joint])))
+    assert.ok(Math.abs(s.normal-parts.reduce((v,p)=>v+p.normal,0))<1e-6)
+    for(const k of ['x','z']){
+      const total=parts.reduce((v,p)=>v+p.at[k]*p.normal,0)
+      assert.ok(Math.abs(s.at[k]*s.normal-total)<1e-6)
+    }
+  }
+})

@@ -238,7 +238,7 @@ export function simulation(mj,rig,hulls,initial,offset,kg=70,load=0,volumes={}){
     mj.mj_step(m,d)
   }
 
-  function contacts(){
+  function contacts(perBody=false){
     const patches=new Map(),list=d.contact
     for(let i=0;i<d.ncon;i++){
       const c=list.get(i)
@@ -248,10 +248,11 @@ export function simulation(mj,rig,hulls,initial,offset,kg=70,load=0,volumes={}){
         if(normal>.05){
           const joint=names[m.geom_bodyid[c.geom2]]
           const name=(partName[joint]||joint).replace(/^(hand|(?:thumb|index|middle|ring|little)_0[123])_/,'palm_')
-          let patch=patches.get(name)
+          const key=perBody?joint:name
+          let patch=patches.get(key)
           if(!patch){
             patch={joint,name,at:new Vector3(),normal:0,loads:{}}
-            patches.set(name,patch)
+            patches.set(key,patch)
           }
           patch.loads[joint]=(patch.loads[joint]||0)+normal
           patch.normal+=normal

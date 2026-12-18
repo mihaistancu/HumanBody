@@ -16,7 +16,7 @@ export function balanceDrive(values,pairs,strength){
    values[l]-=shift
  }
 }
-export function bodyControl(e,{load=1,cost=12,passes=16,reach=300,filter=.23,feedback=1,axisGain={},axisWeight={},lumbarWeight=0,dampingGain=0,pair=0,pressure=0,footShare=null,point=0,overhead=0,armWeight=1,handWeight=1,neckWeight=1,gaze=0}={}){
+export function bodyControl(e,{load=1,cost=12,passes=16,reach=300,filter=.23,feedback=1,axisGain={},axisWeight={},lumbarWeight=0,dampingGain=0,pair=0,pressure=0,footShare=null,verticalShare=0,point=0,overhead=0,armWeight=1,handWeight=1,neckWeight=1,gaze=0}={}){
  const {data:d,actions,muscles,axes,byId}=e
  const base=actions.slice(),drive=base.slice(),target=d.qpos.slice()
  const pairs=musclePairs(muscles)
@@ -61,13 +61,19 @@ export function bodyControl(e,{load=1,cost=12,passes=16,reach=300,filter=.23,fee
      const f=muscle.passive+base[i]*muscle.gain
      for(let k=addr[i];k<addr[i]+count[i];k++)moment[col[k]]+=m[k]*f
    }
+   // Estimate the joint moments needed if only the normal component
+   // of the current ground load were available. Blending that estimate
+   // reduces dependence on shear at the palms and feet.
+   const sites=verticalShare?e.contacts(true):[]
+   const vertical=sites.length?e.supportTorque(sites.map(s=>({...s,body:byId[s.joint]}))):null
    for(let j=6;j<residual.length;j++){
      const {id,kd}=axes[j-6]
      const damping=id.startsWith('toes_')?.62*kd:kd
      const spring=d.qfrc_passive[j]+damping*d.qvel[j]
      const balance=d.qfrc_bias[j]-spring
      if(first)reaction[j]=balance-moment[j]
-     reaction[j]+=filter*(d.qfrc_constraint[j]-reaction[j])
+     const contact=vertical?d.qfrc_constraint[j]*(1-verticalShare)+verticalShare*(d.qfrc_bias[j]-d.qfrc_passive[j]-vertical[j]):d.qfrc_constraint[j]
+     reaction[j]+=filter*(contact-reaction[j])
      if(first)offset[j]=request[j]
      residual[j]=feedback*gainByAxis[j-6]*(request[j]-offset[j])-dampingGain*damping*d.qvel[j]+load*(balance-reaction[j]-moment[j])
    }

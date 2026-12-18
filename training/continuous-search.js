@@ -74,6 +74,20 @@ function propose(name,row,index){
  const mutate=(v,lo,hi)=>Math.max(lo,Math.min(hi,v*log(.45,2.2)))
  if(review){
    const best=row.elite[0]
+   // With both feet and palms bearing weight, first try changing how
+   // the muscle solver estimates the tangential component of support.
+   if(row.n%8===2&&best?.control?.body&&
+      ['palm_l','palm_r','foot_l','foot_r'].every(id=>best.r.loads?.[id]>10)){
+     const control=structuredClone(best.control)
+     const body=control.body
+     body.verticalShare=pick([.25,.5,.75,1,1])
+     body.load=pick([.75,1,1])
+     body.pair=0
+     if(symmetric(name))body.footShare={right:.5,gain:pick([.25,.75,1.5])}
+     body.axisGain={...body.axisGain,foot:pick([.35,.5,.65]),toes:.2,hallux:.2}
+     body.reach=pick([150,200,250,300,400])
+     return {control,rest:best.rest,method:'vertical support estimate'}
+   }
    // With a folded trunk the solver can trade one lumbar error against
    // another. Test differential recruitment while keeping the current base.
    if(row.n%8===6&&best?.control?.body&&(
