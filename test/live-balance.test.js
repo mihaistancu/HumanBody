@@ -189,6 +189,7 @@ for(const [name,supports] of [
   ['Warrior III',['foot_l']],
   ['Half Moon',['foot_l','palm_l']],
   ['Revolved Half Moon',['foot_l']],
+  ['Dancer',['foot_l']],
   ['Bird Dog',['palm_r','shin_l']],
   ['Airplane',['foot_l']],
   ['Reclining Hero',['scapula_l','scapula_r','foot_l','foot_r','thigh_l','thigh_r','head']],
@@ -501,6 +502,17 @@ for(const [name,supports] of [
       const {byId}=sim.directEnvironment()
       assert.ok(Math.abs(d.xpos[byId.hand_r*3+1]-d.xpos[byId.hand_l*3+1])>.65)
       assert.ok([9,12,15,18,21].reduce((sum,k)=>sum+d.qpos[k],0)>.62)
+      assert.ok(a.sites.every(s=>s.normal<=5||supports.includes(s.name)))
+      assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
+      for(const [k,axis] of axes.entries())
+        assert.ok(Math.abs(d.qpos[k+7]-rest.pose[k+7])<Math.PI/180,axis.name)
+    }
+    if(name==='Dancer'){
+      assert.ok(a.sites.find(s=>s.name==='foot_l').normal>680)
+      const {byId}=sim.directEnvironment()
+      const wrist=3*byId.hand_r
+      assert.ok(Math.hypot(...[0,1,2].map(k=>d.xpos[wrist+k]-d.xpos[raised-1+k]))<.15)
+      assert.ok(d.xpos[raised]>1.2&&d.xpos[3*byId.hand_l+1]>1.5&&d.qpos[61]>1.7)
       assert.ok(a.sites.every(s=>s.normal<=5||supports.includes(s.name)))
       assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
       for(const [k,axis] of axes.entries())
