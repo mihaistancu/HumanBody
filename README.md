@@ -11,7 +11,7 @@ Use Node.js 24 and run `npm ci`, then `npm run dev`. Open the URL printed by Vit
 Choose English, Français or Română in the header. The app starts in a supported browser language and remembers your selection. Pose and muscle searches also accept English names and omit accents. Switching languages keeps the current simulation running.
 
 - Start in Mountain. Use the eye beside **Joint controls** to show joint markers. Drag a marker or use the joint selector and sliders to edit a target.
-- **Model settings → Show all poses** includes all 125 presets, their hold results and any poses saved in this browser. The public site defaults to the 44 presets with recorded 90-second holds.
+- **Model settings → Show all poses** includes all 125 presets, their hold results and any poses saved in this browser. The public site defaults to the 45 presets with recorded 90-second holds.
 - **Model settings → Show balance panel** displays live drift, sway and support readings. Both settings default to on during development. Your browser remembers each choice.
 - Drag the background to orbit. Switch to the hand tool to pan. Scroll to zoom. Click a visible structure for its name. Hover over a ranked group to see it through the surrounding tissue.
 - Sliders and joint handles stop at contact. A message identifies the two parts involved. Move away from contact or adjust another joint to continue. A saved pose that fails the current collision check stays in storage and cannot replace the current pose.
@@ -39,6 +39,10 @@ The [transition controller](src/goals.js) is retained for experiments. The publi
 The fitted start aligns the shoulders and palms and balances joint moments with bounded muscle activation. The [local feedback controller](src/muscle-feedback.js) uses joint and root positions, velocities and muscle activation every 20 ms. It changes excitation only. The physics engine computes floor forces and all motion. This is a hold from a fitted start. Entry, large disturbances and human endurance are unverified.
 
 Reproduce the 90-second check with `node --test --test-name-pattern=Handstand test/live-balance.test.js`. For offline refitting, `node training/fit-handstand.js` starts from the saved one-second seed, solves for symmetric posture and activation, and fits a linear quadratic regulator to local simulations. Its output in `test-results/equilibrium/handstand-candidate.json` requires independent replay before use. The contact estimate is specific to the reference mass and floor.
+
+### Airplane
+
+The fitted start uses the left heel, forefoot and big toe. The raised leg and head stay near their original lateral alignment. Whole-body muscle feedback runs at 50 Hz. The experimental model allows separate control of regions along the existing erector spinae and deep spinal paths. Each section retains the original capacity at the joints it crosses and has its own reference length. This changes muscle coordination and strain estimates. It has only been checked in simulation. Eighteen muscle paths exceeded 95% activation during the hold.
 
 ## Neural prediction experiments
 

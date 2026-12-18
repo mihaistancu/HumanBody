@@ -3,7 +3,7 @@ import {vec} from './pose.js'
 // Extra tendon paths have no individual surface in the source mesh.
 // Match the dorsal and palmar sides of each knuckle in the rest pose.
 // All four branches share the original muscle's total strength budget.
-export function upperPaths(meta,{deepNeck,fingerPaths}){
+export function upperPaths(meta,{deepNeck,fingerPaths,segmentBack}){
  for(const side of ['r','l']){
    const sign=side==='r'?-1:1
    const hand='hand_'+side,radius='radius_'+side
@@ -14,6 +14,18 @@ export function upperPaths(meta,{deepNeck,fingerPaths}){
    if(deepNeck)meta.structures.push({id:'longus_capitis_'+side,names:{en:'Longus capitis (estimated)'},group:'deep_neck',layer:'muscles',
      attachments:[{joint:'neck_01',offset:[sign*.014,.012,.014]},
                   {joint:'head',offset:[sign*.007,.002,.029]}]})
+   // Experimental regional control. Partition the original path at
+   // existing sites so each crossed joint keeps its original strength
+   // budget. The shortened sections each use their own reference length.
+   if(segmentBack)for(const base of ['erector_spinae','deep_spinal_muscles']){
+     const st=path(base),a=st.attachments
+     const cut=base==='deep_spinal_muscles'?[0,3,5,7,9,11,a.length-1]:[0,5,11,a.length-1]
+     for(let i=1;i<cut.length;i++){
+       const attachments=a.slice(cut[i-1],cut[i]+1)
+       if(i===1)st.attachments=attachments
+       else meta.structures.push({...st,id:base+'_'+i+'_'+side,attachments})
+     }
+   }
    if(!fingerPaths)continue
    const ecu=path('extensor_carpi_ulnaris')
    ecu.attachments.splice(2,2,

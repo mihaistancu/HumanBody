@@ -164,6 +164,7 @@ test('Warrior I settles and stays supported beyond the previous late fall',async
 
 for(const [name,supports] of [
   ['Handstand',['palm_l','palm_r']],
+  ['Airplane',['foot_l']],
   ['Reclining Hero',['scapula_l','scapula_r','foot_l','foot_r','thigh_l','thigh_r','head']],
   ['Goddess',['foot_l','foot_r']],
   ['Downward-Facing Dog',['palm_l','palm_r','foot_l','foot_r']],
@@ -222,6 +223,21 @@ for(const [name,supports] of [
       for(const [k,axis] of axes.entries()){
         assert.ok(Math.abs(d.qpos[k+7]-rest.pose[k+7])<Math.PI/180,axis.name)
       }
+    }
+    if(name==='Airplane'){
+      assert.ok(d.xpos[raised]>.6)
+      const foot=a.sites.find(s=>s.name==='foot_l')
+      assert.ok(foot.loads.hallux_l>20&&foot.loads.foot_l>100&&foot.loads.arch_l>100)
+      const {byId}=sim.directEnvironment()
+      const delta=(x,y,k=0)=>d.xpos[3*byId[x]+k]-d.xpos[3*byId[y]+k]
+      assert.ok(Math.abs(Math.atan2(delta('toes_l','foot_l'),delta('toes_l','foot_l',2)))<5*Math.PI/180)
+      assert.ok(Math.abs(delta('head','pelvis'))<.01)
+      assert.ok(Math.abs(delta('thigh_r','thigh_l',1))<.01)
+      assert.ok(a.sites.some(s=>s.name==='foot_l'&&s.normal>650))
+      assert.ok(a.sites.every(s=>s.normal<=5||s.name==='foot_l'))
+      assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
+      for(const [k,axis] of axes.entries())
+        assert.ok(Math.abs(d.qpos[k+7]-rest.pose[k+7])<Math.PI/180,axis.name)
     }
     if(name==='Child’s Pose'&&i>50){
       for(const id of ['palm','shin','foot']){

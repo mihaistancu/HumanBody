@@ -11,7 +11,7 @@ export function footRegion(id,local){
     -.83*sign*x+.55*z-.012
 }
 export const archStiffness=480
-export function splitFeet(rig,hulls,{arch=true,hallux=true,pad=0,stiffness=archStiffness,bilateral=false,deepNeck=false,fingerPaths=false}={}){
+export function splitFeet(rig,hulls,{arch=true,hallux=true,pad=0,stiffness=archStiffness,bilateral=false,deepNeck=false,fingerPaths=false,segmentBack=false}={}){
   if(!Number.isFinite(pad)||pad<0||pad>.005)throw Error('Invalid toe pad thickness')
   if(arch&&(!Number.isFinite(stiffness)||stiffness<=0))throw Error('Invalid arch stiffness')
   if(!arch&&!hallux)return {rig,hulls}
@@ -70,7 +70,7 @@ export function splitFeet(rig,hulls,{arch=true,hallux=true,pad=0,stiffness=archS
       if(original[opposite])parts[id]=[...new Set([...rows,...original[opposite].map(reflect)])]
     }
   }
-  if(deepNeck||fingerPaths)upperPaths(meta,{deepNeck,fingerPaths})
+  if(deepNeck||fingerPaths||segmentBack)upperPaths(meta,{deepNeck,fingerPaths,segmentBack})
   return {rig:createRig(meta),hulls:parts}
 }
 
