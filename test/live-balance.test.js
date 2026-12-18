@@ -161,3 +161,31 @@ test('Warrior I settles and stays supported beyond the previous late fall',async
   assert.ok(slip<.005&&head<5)
   t.diagnostic(JSON.stringify({slip,arm,head,peak,high:[...high.values()].filter(n=>n>550).length}))
 })
+
+test('Crocodile holds with torso and pelvis supported and bounded head and hand drift',async t=>{
+  const {default:library}=await import('../src/verified-holds.json',{with:{type:'json'}})
+  const {rest,control}=library.Crocodile
+  const sim=trainingBody('Crocodile',{pad:.001,...control})
+  t.after(()=>sim.dispose())
+  const {data:d,head,axes}=sim.directEnvironment()
+  for(const [i,a] of axes.entries()){
+    const angle=rest.pose[i+7]*180/Math.PI
+    assert.ok(angle>=a.range[0]-1e-8&&angle<=a.range[1]+1e-8,a.name)
+  }
+  const session=poseHold(sim,'Crocodile',rest,false,90,control)
+  const headStart=d.xmat.slice(head*9,head*9+9)
+  const hands=axes.flatMap((a,i)=>/^(radius|hand|index|middle|ring|little|thumb)_/.test(a.id)?[i+7]:[])
+  for(let i=0;i<4500;i++){
+    const {poseTest:r,analysis:a}=session.advance(.02)
+    assert.equal(r.driftAt,null)
+    assert.equal(a.assistJoint+a.assistMoment,0)
+    assert.ok(d.qfrc_applied.every(x=>x===0)&&d.xfrc_applied.every(x=>x===0))
+    const trace=headStart.reduce((sum,v,j)=>sum+v*d.xmat[head*9+j],0)
+    assert.ok(trace>1+2*Math.cos(5*Math.PI/180))
+    for(const k of hands)assert.ok(Math.abs(d.qpos[k]-rest.pose[k])<10*Math.PI/180,axes[k-7].name)
+    for(let k=0;k<d.nefc;k++)if(d.efc_type[k]===3)assert.ok(Math.abs(d.efc_force[k])<1)
+    if(i>50)for(const id of ['pelvis','torso'])assert.ok(a.sites.some(s=>s.name===id&&s.normal>20))
+    if(i>=3750)assert.ok(r.sway<.001)
+  }
+  assert.equal(session.reason,'Held 90 s')
+})

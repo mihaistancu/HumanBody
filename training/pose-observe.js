@@ -32,6 +32,7 @@ export function trial(name,control=poseSettings(name),rest=starts[name],verify=f
  const wrist=axes.flatMap((a,i)=>/^(radius|hand)_/.test(a.id)?[i+7]:[])
  const fingers=['l','r'].map(side=>['index','middle','ring'].map(f=>7+axes.findIndex(a=>a.id===f+'_01_'+side)))
  const digits=axes.flatMap((a,i)=>/^(index|middle|ring|little)_/.test(a.id)?[i+7]:[])
+ let limitAxis=null
  let maxDigit=0,maxWrist=0,twist=0,curl=0,maxSway=0,maxTilt=0,limitTorque=0
  const initialHead=d.xmat.slice(e.head*9,e.head*9+9)
  let loadError=0,armError=0,imbalance=0,measured=0,paired=0,maxSide=0,totalLoad=0
@@ -53,7 +54,10 @@ export function trial(name,control=poseSettings(name),rest=starts[name],verify=f
   const traceHead=initialHead.reduce((sum,v,i)=>sum+v*d.xmat[e.head*9+i],0)
   maxTilt=Math.max(maxTilt,Math.acos(Math.max(-1,Math.min(1,(traceHead-1)/2)))*180/Math.PI)
   const type=d.efc_type,force=d.efc_force
-  for(let i=0;i<d.nefc;i++)if(type[i]===3)limitTorque=Math.max(limitTorque,Math.abs(force[i]))
+  for(let i=0;i<d.nefc;i++)if(type[i]===3&&Math.abs(force[i])>limitTorque){
+    limitTorque=Math.abs(force[i])
+    limitAxis=axes[d.efc_id[i]-1]?.name
+  }
   loads={}
   for(const s of a.sites)if(s.normal>5){
     loads[s.name]=Math.round(s.normal)
@@ -100,7 +104,7 @@ export function trial(name,control=poseSettings(name),rest=starts[name],verify=f
  return {time:r.driftAt??r.seconds,reason:r.driftAt!=null?'Posture drift':r.reason,part:r.farthest,peakError:r.worst,rms:r.peak,
    hands:measured?{twist:round(twist/measured),curl:round(curl/measured)}:null,
    symmetry:measured?{mean:round(loadError/measured),hands:round(armError/measured),peak:round(imbalance),angle:round(paired/measured),side:round(maxSide),load:round(totalLoad/measured)}:null,
-   maxDigit,maxWrist,maxSway,maxTilt,limitTorque,margin:r.margin,speed:r.speed,loads,slip:round(slip),effort:round(effort/steps),near:round(near/steps),peak:round(peak),
+   maxDigit,maxWrist,maxSway,maxTilt,limitTorque,limitAxis,margin:r.margin,speed:r.speed,loads,slip:round(slip),effort:round(effort/steps),near:round(near/steps),peak:round(peak),
    sustained:Object.keys(high).filter(id=>high[id]>steps/2),observations}
  }finally{sim.dispose()}
 }

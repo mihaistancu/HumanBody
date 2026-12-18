@@ -6,7 +6,8 @@ const {names,read,save,guard:initialGuard,renewBudget,trial,dir}=await import('.
 const obs=await import('./pose-observe.js')
 const {poseSettings}=await import('../src/pose-hold.js')
 const {fitStart}=await import('./fit-start.js')
-const {issueFit}=await import('./issue-fit.js')
+const {settledFit}=await import('./settled-fit.js')
+const {issueFit,refitLimit,foldedHip}=await import('./issue-fit.js')
 const {symmetric,eligible}=await import('./hold-check.js')
 const baseline=read('baseline.json')
 const file='src/verified-holds.json',duration=90
@@ -16,7 +17,7 @@ const review=process.argv.includes('--issues')
 function qualifies(name,r,control){
  if(!eligible(name,r,duration))return false
  if(!review)return true
- return r.maxDigit<10&&r.maxWrist<10&&r.maxTilt<5&&r.maxSway<.01&&
+ return r.limitTorque<1&&r.maxDigit<10&&r.maxWrist<10&&r.maxTilt<5&&r.maxSway<.01&&
    (name!=='T-pose'||control?.fingerPaths===true)
 }
 const folder=review?'issues/':'adaptive/'
@@ -71,8 +72,46 @@ function propose(name,row,index){
  const pick=a=>a[Math.floor(rand()*a.length)]
  const log=(lo,hi)=>lo*(hi/lo)**rand()
  const mutate=(v,lo,hi)=>Math.max(lo,Math.min(hi,v*log(.45,2.2)))
+ if(review){
+   const best=row.elite[0]
+   if(best?.r.time>=4&&row.n%4===3&&!best.method?.startsWith('settle')){
+     const seconds=Math.min(best.r.time*.6,[2,5,10,15][Math.floor(row.n/4)%4])
+     const fit=settledFit(name,best,seconds,row.n%3===0?.8:1)
+     if(fit)return fit
+   }
+   const rejected=row.rejected
+   if(name==='Revolved Head to Knee'&&rejected&&row.n%2===0){
+     const n=Math.floor(row.n/2)
+     const hinge=['thigh_r_abduction','shin_r_flexion','thigh_r_flexion','shin_r_rotation'][n%4]
+     const fit=foldedHip(rejected,[2,3,4,1][Math.floor(n/4)%4],hinge)
+     if(fit){
+       fit.control=structuredClone(fit.control)
+       const body=fit.control.body
+       body.axisGain.spine_01_flexion=[1.6,1.7,1.8,1.4][n%4]
+       body.dampingGain=[.05,.15,.3,0][Math.floor(n/3)%4]
+       body.load=[.4,.6,.8][Math.floor(n/7)%3]
+       return fit
+     }
+   }
+   const source=rejected&&row.n%2===0?rejected:row.elite[0]
+   const axis=source?.r.limitAxis??(name==='Revolved Head to Knee'?'thigh_r_rotation':null)
+   if(axis&&source?.r.limitTorque>=1&&row.n%4===2){
+     const control=structuredClone(source.control)
+     const gains=control.body.axisGain??={}
+     gains[axis]=[.7,1.3,1.6,2][Math.floor(row.n/4)%4]
+     control.body.dampingGain=[.03,.12,.3][Math.floor(row.n/3)%3]
+     return {control,rest:source.rest,method:'feedback '+axis}
+   }
+   if(axis&&source?.r.limitTorque>=1&&source.rest&&row.n%4===0){
+     const n=Math.floor(row.n/2)
+     const fit=refitLimit(name,source,axis,[3,1,5,2,4][n%5],Math.floor(n/5)%2===0)
+     if(fit)return fit
+   }
+ }
  if(review&&(row.n%4===1||name==='T-pose'&&row.n<6)){
-   const fit=issueFit(name,name==='T-pose'?row.n-1:Math.floor(row.n/4),row.baseline.observations.at(-1))
+   const axis=row.elite[0]?.r.limitAxis
+   const clearance=axis&&row.n%8===5?{[axis]:2}:{}
+   const fit=issueFit(name,name==='T-pose'?row.n-1:Math.floor(row.n/4),row.baseline.observations.at(-1),undefined,clearance)
    if(fit)return fit
  }
  const current=library[name]
@@ -108,7 +147,7 @@ function propose(name,row,index){
 }
 function score(name,r){
  const symmetry=symmetric(name)?r.symmetry?.mean??0:0
- const quality=(review?Math.max(0,r.maxDigit-10,r.maxWrist-10,r.maxTilt-5)*5:0)+.2*r.near+.04*r.effort+20*r.slip+symmetry*.04+8*r.rms
+ const quality=(review?Math.min(50,r.limitTorque)+Math.max(0,r.maxDigit-10,r.maxWrist-10,r.maxTilt-5)*5:0)+.2*r.near+.04*r.effort+20*r.slip+symmetry*.04+8*r.rms
  return Math.log(1+r.time)-.012*quality-.5*Math.min(.25,r.margin??.1)-.2*r.peakError
 }
 async function evaluate(t,index){
@@ -139,7 +178,7 @@ async function evaluate(t,index){
    }
  }
  row.n++
- row.last={time:r.time,reason:r.reason,part:r.part}
+ row.last={time:r.time,reason:r.reason,part:r.part,method:candidate.method,limitAxis:r.limitAxis,limitTorque:r.limitTorque}
  row.elite.push({...candidate,r,signals,score:score(name,r)})
  row.elite.sort((a,b)=>b.score-a.score)
  row.elite.length=Math.min(4,row.elite.length)
@@ -163,7 +202,7 @@ while(runs.some(t=>!t.row.verified)){
      obs.check()
      await evaluate(t,runs.indexOf(t))
    }catch(error){
-     const issue=guard.check()
+     const issue=guard.check()||(error.message.startsWith('CPU budget exceeded')?'CPU budget exceeded':'')
      if(issue==='stop requested'){status('Stopped by request',true);process.exit(0)}
      if(issue){
        status('Paused · '+issue,true)

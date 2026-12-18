@@ -14,13 +14,13 @@ function evaluate(env,u,columns=false){
   return {r,J}
 }
 const norm=v=>Math.hypot(...v)
-export function solve(env,{search=false,precision=false,armPenalty=12}={}){
+export function solve(env,{search=false,precision=false,armPenalty=12,clearance={}}={}){
  const {data:d,axes}=env,q=d.qpos
  const u=search?env.actions.slice():new Float64Array(env.actions.length)
 
  const vars=[1,...axes.map((_,i)=>7+i)]
  const radius=precision ? .16 : .06
- const limits=vars.map(i=>i===1?[q[i]-.01,q[i]+.01]:axes[i-7].range.map((a,j)=>j?Math.min(a*Math.PI/180,q[i]+radius):Math.max(a*Math.PI/180,q[i]-radius)))
+ const limits=vars.map(i=>i===1?[q[i]-.01,q[i]+.01]:axes[i-7].range.map((a,j)=>j?Math.min((a-(clearance[axes[i-7].name]??0))*Math.PI/180,q[i]+radius):Math.max((a+(clearance[axes[i-7].name]??0))*Math.PI/180,q[i]-radius)))
  if(search){
    for(const [k,i] of vars.entries()){
      const [lo,hi]=limits[k]
