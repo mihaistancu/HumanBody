@@ -11,11 +11,12 @@ export function footRegion(id,local){
     -.83*sign*x+.55*z-.012
 }
 export const archStiffness=480
-export function splitFeet(rig,hulls,{arch=true,hallux=true,pad=0,stiffness=archStiffness,bilateral=false,deepNeck=false,fingerPaths=false,segmentBack=false}={}){
+export function splitFeet(rig,hulls,{arch=true,hallux=true,pad=0,stiffness=archStiffness,bilateral=false,deepNeck=false,fingerPaths=false,segmentBack=false,kneeWrap=false}={}){
   if(!Number.isFinite(pad)||pad<0||pad>.005)throw Error('Invalid toe pad thickness')
   if(arch&&(!Number.isFinite(stiffness)||stiffness<=0))throw Error('Invalid arch stiffness')
   if(!arch&&!hallux)return {rig,hulls}
   const meta=structuredClone(rig.meta),parts={...hulls}
+  if(kneeWrap)meta.kneeWrap=true
   for(const s of ['r','l']){
     const foot='foot_'+s,toes='toes_'+s,mid='arch_'+s,big='hallux_'+s
     const base=meta.joints.find(j=>j.name===foot),toe=meta.joints.find(j=>j.name===toes)

@@ -114,14 +114,34 @@ export function physicalModel(rig,hulls,kg=70,load=0,friction=.9){
 
   // Route tensile actuators through the rig's measured attachment and via
   // sites. Each actuator's Jacobian changes when the bones move.
+  // Approximate the patellar turn with a frictionless tendon guide.
+  // Non-colliding, massless, and used only with fits made on this geometry.
+  if(meta.kneeWrap)for(const side of ['r','l']){
+    const thigh='thigh_'+side,knee='shin_'+side
+    const center=vec(joints[knee].position).sub(vec(joints[thigh].position))
+    add(thigh,`<geom name="patella_${side}" type="cylinder" size=".032 .04" quat="1 0 1 0" pos="${center.toArray().join(' ')}" mass="0" contype="0" conaffinity="0"/>`)
+    sites[thigh]=`<site name="anterior_${side}" pos="${center.x} ${center.y} ${center.z+.06}" size=".001"/>`
+  }
   for(const st of meta.structures){
-    const points=st.attachments
+    let points=st.attachments
+    const wrap=meta.kneeWrap&&st.layer==='muscles'&&st.group==='quads'
+    const side=st.id.at(-1)
+    if(wrap){
+      const thigh='thigh_'+side,knee='shin_'+side
+      const center=vec(joints[knee].position).sub(vec(joints[thigh].position))
+      const firstShin=points.findIndex(p=>p.joint===knee)
+      if(firstShin<2||points[firstShin-1].joint!==thigh)throw Error('Missing knee path for '+st.id)
+      points=[...points.slice(0,firstShin-1),
+        {joint:thigh,offset:[center.x,center.y+.09,center.z+.034]},
+        {joint:knee,offset:[0,-.045,.032]}]
+    }
     if(st.layer!=='muscles'||!points||points.length<2||points.some(p=>!joints[p.joint]||joints[p.joint].ease))continue
     if(new Set(points.map(p=>p.joint)).size<2)continue
     const refs=points.map(({joint,offset},i)=>{
       const name='s'+paths.length+'_'+i
       sites[joint]=(sites[joint]||'')+`<site name="${name}" pos="${offset.join(' ')}" size=".001"/>`
-      return `<site site="${name}"/>`
+      const guide=wrap&&i===points.length-1?`<geom geom="patella_${side}" sidesite="anterior_${side}"/>`:''
+      return guide+`<site site="${name}"/>`
     })
     paths.push({st,refs:refs.join('')})
   }

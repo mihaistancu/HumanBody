@@ -88,7 +88,7 @@ function startPose(changeControl=false){
   $('#reverseInfo').hidden=name!=='Reverse Tabletop'
   const original=changeControl && selector.value==='original'
   const next=createSimulation(model,environment,null,{pad:.001,library:true,bilateral:!original&&record?.control?.bilateral,
-    deepNeck:!original&&record?.control?.deepNeck,segmentBack:!original&&record?.control?.segmentBack,fingerPaths:!original&&record?.control?.fingerPaths})
+    deepNeck:!original&&record?.control?.deepNeck,segmentBack:!original&&record?.control?.segmentBack,kneeWrap:!original&&record?.control?.kneeWrap,fingerPaths:!original&&record?.control?.fingerPaths})
   const start=standard?(!original&&record?.rest||starts[name]):null
   translateControl=()=>{
     const duration=record?.duration??(record?90:60)
