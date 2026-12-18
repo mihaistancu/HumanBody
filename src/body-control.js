@@ -16,7 +16,7 @@ export function balanceDrive(values,pairs,strength){
    values[l]-=shift
  }
 }
-export function bodyControl(e,{load=1,cost=12,passes=16,reach=300,filter=.23,feedback=1,axisGain={},dampingGain=0,pair=0,pressure=0,footShare=null,point=0,overhead=0,armWeight=1,handWeight=1,neckWeight=1,gaze=0}={}){
+export function bodyControl(e,{load=1,cost=12,passes=16,reach=300,filter=.23,feedback=1,axisGain={},axisWeight={},dampingGain=0,pair=0,pressure=0,footShare=null,point=0,overhead=0,armWeight=1,handWeight=1,neckWeight=1,gaze=0}={}){
  const {data:d,actions,muscles,axes,byId}=e
  const base=actions.slice(),drive=base.slice(),target=d.qpos.slice()
  const pairs=musclePairs(muscles)
@@ -41,6 +41,12 @@ export function bodyControl(e,{load=1,cost=12,passes=16,reach=300,filter=.23,fee
  const head=byId.head*9,initial=d.xmat.slice(head,head+9)
  const neck=axes.flatMap(({id},i)=>id.startsWith('neck')?[i+6]:[])
  for(const j of neck)weight[j]=neckWeight
+ // Prioritize recruitment on axes where competing muscle demands
+ // leave a persistent moment error. Never apply the request directly.
+ for(const [i,a] of axes.entries()){
+   const w=axisWeight[a.name]
+   if(Number.isFinite(w)&&w>0)weight[i+6]=w
+ }
  const moment=residual.slice()
  let first=true,imbalance=0,shift=0
  return request=>{

@@ -164,6 +164,7 @@ test('Warrior I settles and stays supported beyond the previous late fall',async
 
 for(const [name,supports] of [
   ['Crocodile',['pelvis','torso']],
+  ['One-Legged Mountain',['foot_l']],
   ['Pigeon Stretch',['thigh_l','foot_l','foot_r']]
 ])test(name+' holds with intended support and bounded head and hand drift',async t=>{
   const {default:library}=await import('../src/verified-holds.json',{with:{type:'json'}})
@@ -177,6 +178,9 @@ for(const [name,supports] of [
   }
   const session=poseHold(sim,name,rest,false,90,control)
   const hip=axes.findIndex(a=>a.name==='thigh_l_rotation')+7
+  const raised=sim.directEnvironment().byId.foot_r*3+1
+  const arms=axes.flatMap((a,i)=>/^upper_arm_._rotation$/.test(a.name)?[i+7]:[])
+  let armTurn=0
   const headStart=d.xmat.slice(head*9,head*9+9)
   const hands=axes.flatMap((a,i)=>/^(radius|hand|index|middle|ring|little|thumb)_/.test(a.id)?[i+7]:[])
   for(let i=0;i<4500;i++){
@@ -188,9 +192,15 @@ for(const [name,supports] of [
     assert.ok(trace>1+2*Math.cos(5*Math.PI/180))
     for(const k of hands)assert.ok(Math.abs(d.qpos[k]-rest.pose[k])<10*Math.PI/180,axes[k-7].name)
     for(let k=0;k<d.nefc;k++)if(d.efc_type[k]===3)assert.ok(Math.abs(d.efc_force[k])<1)
+    if(name==='One-Legged Mountain'){
+      assert.ok(d.xpos[raised]>.2)
+      if(i>50)assert.ok(a.sites.some(s=>s.name==='foot_l'&&s.normal>600))
+      for(const j of arms)armTurn=Math.max(armTurn,Math.abs(d.qpos[j]-rest.pose[j])*180/Math.PI)
+    }
     if(name==='Pigeon Stretch')assert.ok(d.qpos[hip]<Math.PI/3)
     if(i>50)for(const id of supports)assert.ok(a.sites.some(s=>s.name===id&&s.normal>20))
     if(i>=3750)assert.ok(r.sway<.001)
   }
+  if(name==='One-Legged Mountain')t.diagnostic('Upper arm rotation '+armTurn.toFixed(2))
   assert.equal(session.reason,'Held 90 s')
 })

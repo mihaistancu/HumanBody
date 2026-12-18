@@ -74,6 +74,20 @@ function propose(name,row,index){
  const mutate=(v,lo,hi)=>Math.max(lo,Math.min(hi,v*log(.45,2.2)))
  if(review){
    const best=row.elite[0]
+   // Re-test a stable base with independent finger paths. Preserve the leg
+   // policy and strength budget while changing recruitment priorities.
+   if(row.n%8===7){
+     const stable=row.elite.find(x=>x.r.time>=4&&x.r.limitTorque<1&&
+       (x.r.maxDigit>=10||x.r.maxWrist>=10)&&x.control?.body)
+     if(stable){
+       const control=structuredClone(stable.control)
+       control.fingerPaths=true
+       control.body.handWeight=pick([30,120,600])
+       const thumb=pick([60,600,1200])
+       control.body.axisWeight={...control.body.axisWeight,thumb_01_r_flexion:thumb,thumb_01_l_flexion:thumb}
+       return {control,rest:stable.rest,method:'hand recruitment'}
+     }
+   }
    if(best?.r.time>=4&&row.n%4===3&&!best.method?.startsWith('settle')){
      const seconds=Math.min(best.r.time*.6,[2,5,10,15][Math.floor(row.n/4)%4])
      const fit=settledFit(name,best,seconds,row.n%3===0?.8:1)
@@ -88,6 +102,7 @@ function propose(name,row,index){
        fit.control=structuredClone(fit.control)
        const body=fit.control.body
        body.axisGain.spine_01_flexion=[1.6,1.7,1.8,1.4][n%4]
+       if(n%3===0)body.axisWeight={spine_01_flexion:pick([1.1,1.25,1.5]),spine_02_flexion:pick([1,1.2,1.5])}
        body.dampingGain=[.05,.15,.3,0][Math.floor(n/3)%4]
        body.load=[.4,.6,.8][Math.floor(n/7)%3]
        return fit

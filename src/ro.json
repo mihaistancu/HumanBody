@@ -473,6 +473,7 @@
   "Original loses balance after 0.28 s.": "Modul Inițial pierde echilibrul după 0,28 s.",
   "Held through 110 s with ankle and foot pressure feedback. Upper arms turned up to 25.4°.": "Menținere de 110 s cu reglare pe baza gleznelor și a presiunii plantare. Brațele s-au rotit până la 25,4°.",
   "Accepted 90 s hold. The head turned 10.8° and a neck joint reached its limit.": "Menținere acceptată de 90 s. Capul s-a rotit cu 10,8° și o articulație cervicală a atins limita.",
+  "Whole body uses separate finger tendon paths and tracks wrist and thumb angles.": "Controlul întregului corp folosește trasee separate pentru tendoanele degetelor și urmărește unghiurile încheieturilor mâinilor și ale degetelor mari.",
   "Whole body tracks head and hand direction with estimated deep neck and finger tendon paths. Original uses the previous anatomy.": "Întregul corp urmărește direcția capului și a mâinilor cu trasee estimate pentru mușchii profunzi ai gâtului și tendoanele degetelor. Modul Inițial folosește anatomia anterioară.",
   "Matched contact shapes and muscle feedback. Original uses the previous contact shapes.": "Suprafețe de contact armonizate și reglare musculară. Modul Inițial folosește suprafețele anterioare.",
   "The new start also adjusts joint angles and muscle tension.": "Noua poziție inițială ajustează și unghiurile articulare și tensiunea musculară.",

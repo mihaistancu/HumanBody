@@ -473,6 +473,7 @@
   "Original loses balance after 0.28 s.": "Perte d’équilibre en mode Initial après 0,28 s.",
   "Held through 110 s with ankle and foot pressure feedback. Upper arms turned up to 25.4°.": "Maintien de 110 s avec suivi des chevilles et des pressions plantaires. Rotation des bras jusqu’à 25,4°.",
   "Accepted 90 s hold. The head turned 10.8° and a neck joint reached its limit.": "Maintien accepté de 90 s. Rotation de la tête de 10,8° et butée d’une articulation cervicale.",
+  "Whole body uses separate finger tendon paths and tracks wrist and thumb angles.": "Le contrôle du corps entier utilise des trajets distincts pour les tendons des doigts et suit les angles des poignets et des pouces.",
   "Whole body tracks head and hand direction with estimated deep neck and finger tendon paths. Original uses the previous anatomy.": "Corps entier suit l’orientation de la tête et des mains avec des trajets estimés pour les muscles profonds du cou et les tendons des doigts. Initial utilise l’anatomie précédente.",
   "Matched contact shapes and muscle feedback. Original uses the previous contact shapes.": "Surfaces de contact harmonisées et régulation musculaire. Initial utilise les anciennes surfaces.",
   "The new start also adjusts joint angles and muscle tension.": "Le nouveau départ ajuste aussi les angles articulaires et la tension musculaire.",
