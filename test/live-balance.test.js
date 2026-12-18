@@ -202,6 +202,7 @@ for(const [name,supports] of [
   ['Easy Pose',['pelvis','foot_l','foot_r']],
   ['Lotus',['pelvis','shin_r']],
   ['Half Lotus',['pelvis','foot_r']],
+  ['Bound Angle',['pelvis','foot_l','foot_r']],
   ['Bird Dog',['palm_r','shin_l']],
   ['Airplane',['foot_l']],
   ['Reclining Hero',['scapula_l','scapula_r','foot_l','foot_r','thigh_l','thigh_r','head']],
@@ -654,6 +655,21 @@ for(const [name,supports] of [
       const {byId,floorSamples}=sim.directEnvironment()
       assert.ok(d.xpos[3*byId.toes_l]<0&&d.qpos[71]>2.4)
       if(i%100===0)assert.ok(floorSamples().filter(p=>/^(foot|arch|hallux|toes)_l/.test(p.id)).every(p=>p.at.y>.015))
+      assert.ok(a.sites.every(s=>s.normal<=5||supports.includes(s.name)))
+      assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
+      for(const [k,axis] of axes.entries())
+        assert.ok(Math.abs(d.qpos[k+7]-rest.pose[k+7])<Math.PI/180,axis.name)
+    }
+    if(name==='Bound Angle'){
+      const [seat,l,r]=supports.map(id=>a.sites.find(s=>s.name===id).normal)
+      assert.ok(seat>500&&Math.abs(l-r)<1)
+      const {byId,floorSamples}=sim.directEnvironment()
+      if(i%100===0){
+        const feet=floorSamples().filter(p=>/^(foot|arch|hallux|toes)_/.test(p.id))
+        assert.ok(Math.min(...feet.map(p=>Math.abs(p.at.x)))<.03)
+      }
+      assert.ok(d.xpos[3*byId.shin_l]-d.xpos[3*byId.shin_r]>.65)
+      assert.ok(d.qpos[61]>2.45&&d.qpos[71]>2.45)
       assert.ok(a.sites.every(s=>s.normal<=5||supports.includes(s.name)))
       assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
       for(const [k,axis] of axes.entries())
