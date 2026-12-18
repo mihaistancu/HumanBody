@@ -165,6 +165,7 @@ test('Warrior I settles and stays supported beyond the previous late fall',async
 for(const [name,supports] of [
   ['Handstand',['palm_l','palm_r']],
   ['Side Plank',['palm_l','foot_l']],
+  ['Boat',['pelvis']],
   ['Bird Dog',['palm_r','shin_l']],
   ['Airplane',['foot_l']],
   ['Reclining Hero',['scapula_l','scapula_r','foot_l','foot_r','thigh_l','thigh_r','head']],
@@ -227,6 +228,18 @@ for(const [name,supports] of [
       }
     }
     if(name==='Side Plank'){
+      assert.ok(a.sites.every(s=>s.normal<=5||supports.includes(s.name)))
+      assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
+      for(const [k,axis] of axes.entries())
+        assert.ok(Math.abs(d.qpos[k+7]-rest.pose[k+7])<Math.PI/180,axis.name)
+    }
+    if(name==='Boat'){
+      const {byId}=sim.directEnvironment()
+      for(const limb of ['foot','hand']){
+        const l=d.xpos[byId[limb+'_l']*3+1],right=d.xpos[byId[limb+'_r']*3+1]
+        assert.ok(l>.25&&Math.abs(l-right)<.005)
+      }
+      assert.ok(a.sites.some(s=>s.name==='pelvis'&&s.normal>660))
       assert.ok(a.sites.every(s=>s.normal<=5||supports.includes(s.name)))
       assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
       for(const [k,axis] of axes.entries())
