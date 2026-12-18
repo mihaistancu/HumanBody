@@ -74,6 +74,22 @@ function propose(name,row,index){
  const mutate=(v,lo,hi)=>Math.max(lo,Math.min(hi,v*log(.45,2.2)))
  if(review){
    const best=row.elite[0]
+   // With a folded trunk the solver can trade one lumbar error against
+   // another. Test differential recruitment while keeping the current base.
+   if(row.n%8===6&&best?.control?.body&&(
+      /^spine_0[12]_flexion$/.test(best.r.limitAxis??'')||
+      best.signals?.residual?.some(([id])=>/^spine_0[12]_flexion$/.test(id)))){
+     const control=structuredClone(best.control)
+     const body=control.body
+     body.lumbarWeight=pick([.25,.5,1,3,10,25,50])
+     if(best.r.maxWrist>=10||best.r.maxDigit>=10){
+       control.fingerPaths=true
+       body.handWeight=pick([120,300,600])
+       body.axisGain={...body.axisGain,hand:pick([2,4,8]),forearm:pick([2,4])}
+       body.axisWeight={...body.axisWeight,thumb_01_r_flexion:600,thumb_01_l_flexion:600}
+     }
+     return {control,rest:best.rest,method:'lumbar recruitment'}
+   }
    // Re-test a stable base with independent finger paths. Preserve the leg
    // policy and strength budget while changing recruitment priorities.
    if(row.n%8===7){

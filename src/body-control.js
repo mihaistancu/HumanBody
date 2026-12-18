@@ -16,7 +16,7 @@ export function balanceDrive(values,pairs,strength){
    values[l]-=shift
  }
 }
-export function bodyControl(e,{load=1,cost=12,passes=16,reach=300,filter=.23,feedback=1,axisGain={},axisWeight={},dampingGain=0,pair=0,pressure=0,footShare=null,point=0,overhead=0,armWeight=1,handWeight=1,neckWeight=1,gaze=0}={}){
+export function bodyControl(e,{load=1,cost=12,passes=16,reach=300,filter=.23,feedback=1,axisGain={},axisWeight={},lumbarWeight=0,dampingGain=0,pair=0,pressure=0,footShare=null,point=0,overhead=0,armWeight=1,handWeight=1,neckWeight=1,gaze=0}={}){
  const {data:d,actions,muscles,axes,byId}=e
  const base=actions.slice(),drive=base.slice(),target=d.qpos.slice()
  const pairs=musclePairs(muscles)
@@ -47,6 +47,11 @@ export function bodyControl(e,{load=1,cost=12,passes=16,reach=300,filter=.23,fee
    const w=axisWeight[a.name]
    if(Number.isFinite(w)&&w>0)weight[i+6]=w
  }
+ // Penalize opposing errors at adjacent lumbar hinges. A multi-joint
+ // muscle's contribution is the difference of its two moment arms.
+ const lower=axes.findIndex(a=>a.name==='spine_01_flexion')+6
+ const upper=axes.findIndex(a=>a.name==='spine_02_flexion')+6
+ const couple=lumbarWeight>0&&lower>=6&&upper>=6
  const moment=residual.slice()
  let first=true,imbalance=0,shift=0
  return request=>{
@@ -133,11 +138,19 @@ export function bodyControl(e,{load=1,cost=12,passes=16,reach=300,filter=.23,fee
    }
    for(let pass=0;pass<passes;pass++)for(let i=0;i<drive.length;i++){
      const gain=muscles[i].gain
-     let dot=cost*(base[i]-drive[i]),norm=cost
+     let dot=cost*(base[i]-drive[i]),norm=cost,difference=0
      for(let k=addr[i];k<addr[i]+count[i];k++){
        const a=m[k]*gain
        dot+=a*residual[col[k]]*weight[col[k]]
        norm+=a*a*weight[col[k]]
+       if(couple){
+         if(col[k]===lower)difference+=a
+         if(col[k]===upper)difference-=a
+       }
+     }
+     if(difference){
+       dot+=lumbarWeight*difference*(residual[lower]-residual[upper])
+       norm+=lumbarWeight*difference*difference
      }
      const change=Math.max(-drive[i],Math.min(1-drive[i],dot/norm))
      drive[i]+=change

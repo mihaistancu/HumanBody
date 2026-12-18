@@ -164,6 +164,7 @@ test('Warrior I settles and stays supported beyond the previous late fall',async
 
 for(const [name,supports] of [
   ['Goddess',['foot_l','foot_r']],
+  ['Revolved Head to Knee',['pelvis','foot_r','shin_l']],
   ['Eagle',['foot_l']],
   ['Crocodile',['pelvis','torso']],
   ['One-Legged Mountain',['foot_l']],
@@ -180,6 +181,7 @@ for(const [name,supports] of [
   }
   const session=poseHold(sim,name,rest,false,90,control)
   const hip=axes.findIndex(a=>a.name==='thigh_l_rotation')+7
+  const hipR=axes.findIndex(a=>a.name==='thigh_r_rotation')+7
   const raised=sim.directEnvironment().byId.foot_r*3+1
   const arms=axes.flatMap((a,i)=>/^upper_arm_._rotation$/.test(a.name)?[i+7]:[])
   let armTurn=0
@@ -203,6 +205,7 @@ for(const [name,supports] of [
       if(i>50)assert.ok(a.sites.some(s=>s.name==='foot_l'&&s.normal>600))
       for(const j of arms)armTurn=Math.max(armTurn,Math.abs(d.qpos[j]-rest.pose[j])*180/Math.PI)
     }
+    if(name==='Revolved Head to Knee')assert.ok(d.qpos[hipR]<Math.PI/3)
     if(name==='Pigeon Stretch')assert.ok(d.qpos[hip]<Math.PI/3)
     if(i>50)for(const id of supports)assert.ok(a.sites.some(s=>s.name===id&&s.normal>20))
     if(i>=3750)assert.ok(r.sway<.001)
