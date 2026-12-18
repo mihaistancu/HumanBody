@@ -113,8 +113,8 @@ export function refitLimit(name,candidate,axis,degrees,recruit=true){
 
 // Changing the folded hip moves the toe contact by several mm per degree.
 // Keep pelvis and opposite shin height unchanged by fitting a second hinge.
-export function foldedHip(candidate,margin,hinge){
- const name='Revolved Head to Knee'
+export function foldedHip(candidate,margin,hinge,name='Revolved Head to Knee'){
+ const side=name==='Pigeon Stretch'?'l':'r'
  const {control,rest}=candidate
  const sim=trainingBody(name,{pad:.001,...control})
  try{
@@ -122,10 +122,10 @@ export function foldedHip(candidate,margin,hinge){
    const {pose,drive}=structuredClone(rest)
    const height=()=>{
      e.initializeRest({pose,drive})
-     return e.floorSamples().find(p=>p.id==='toes_r').at.y
+     return e.floorSamples().find(p=>p.id==='toes_'+side).at.y
    }
    const goal=height()
-   const hip=e.axes.findIndex(a=>a.name==='thigh_r_rotation')
+   const hip=e.axes.findIndex(a=>a.name==='thigh_'+side+'_rotation')
    pose[hip+7]=(e.axes[hip].range[1]-margin)*Math.PI/180
    const j=e.axes.findIndex(a=>a.name===hinge),k=j+7
    const [lo,hi]=e.axes[j].range.map(v=>v*Math.PI/180)

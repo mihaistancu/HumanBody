@@ -31,7 +31,7 @@ export function trial(name,control=poseSettings(name),rest=starts[name],verify=f
  const observations=[]
  const wrist=axes.flatMap((a,i)=>/^(radius|hand)_/.test(a.id)?[i+7]:[])
  const fingers=['l','r'].map(side=>['index','middle','ring'].map(f=>7+axes.findIndex(a=>a.id===f+'_01_'+side)))
- const digits=axes.flatMap((a,i)=>/^(index|middle|ring|little)_/.test(a.id)?[i+7]:[])
+ const digits=axes.flatMap((a,i)=>/^(index|middle|ring|little|thumb)_/.test(a.id)?[i+7]:[])
  let limitAxis=null
  let maxDigit=0,maxWrist=0,twist=0,curl=0,maxSway=0,maxTilt=0,limitTorque=0
  const initialHead=d.xmat.slice(e.head*9,e.head*9+9)
