@@ -186,6 +186,7 @@ for(const [name,supports] of [
   ['Low Lunge',['foot_l','shin_r','foot_r']],
   ['Side Lunge',['foot_l','foot_r']],
   ['Tree',['foot_l']],
+  ['Warrior III',['foot_l']],
   ['Bird Dog',['palm_r','shin_l']],
   ['Airplane',['foot_l']],
   ['Reclining Hero',['scapula_l','scapula_r','foot_l','foot_r','thigh_l','thigh_r','head']],
@@ -466,6 +467,17 @@ for(const [name,supports] of [
     if(name==='Tree'){
       assert.ok(a.sites.find(s=>s.name==='foot_l').normal>680)
       assert.ok(d.qpos[71]<.05&&d.qpos[61]>2.5&&d.xpos[raised]>.50)
+      assert.ok(a.sites.every(s=>s.normal<=5||supports.includes(s.name)))
+      assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
+      for(const [k,axis] of axes.entries())
+        assert.ok(Math.abs(d.qpos[k+7]-rest.pose[k+7])<Math.PI/180,axis.name)
+    }
+    if(name==='Warrior III'){
+      assert.ok(a.sites.find(s=>s.name==='foot_l').normal>680)
+      assert.ok(Math.abs(d.qpos[71])<.05&&Math.abs(d.qpos[61])<.05)
+      const {byId}=sim.directEnvironment()
+      assert.ok(d.xpos[raised]>.75&&d.xpos[raised+1]<-.6)
+      for(const hand of ['hand_l','hand_r'])assert.ok(d.xpos[3*byId[hand]+2]>.85)
       assert.ok(a.sites.every(s=>s.normal<=5||supports.includes(s.name)))
       assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
       for(const [k,axis] of axes.entries())
