@@ -27,6 +27,13 @@ export function poseControl(sim,e,rest,name,tiltLimit){
   const center=sim.center
   const net=footNetwork({...(single?hold:stand),resolveSupport:true,recovery:null},axes)
   if(rest){net.restingDrive=rest.drive;net.outputs=rest.drive.length}
+  else if(net.outputs<e.muscles.length){
+    // A freshly grounded pose still has a legacy stance policy. Activate
+    // the appended paths through recruitment, starting at zero excitation.
+    const padded=restForRig(e,{drive:net.offset??Array(net.outputs).fill(0)})
+    net.outputs=padded.drive.length
+    if(net.offset)net.offset=padded.drive
+  }
   // Approximate vertical support for the initial recruitment only. No
   // reaction is applied. Actual contacts come from the physics engine.
   const moments=rest?null:e.supportTorque(seed.sites)

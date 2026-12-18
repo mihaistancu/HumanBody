@@ -88,6 +88,20 @@ function propose(name,row,index){
        body.axisGain={...body.axisGain,hand:pick([2,4,8]),forearm:pick([2,4])}
        body.axisWeight={...body.axisWeight,thumb_01_r_flexion:600,thumb_01_l_flexion:600}
      }
+     // Palm loading couples the shoulder blades and wrists to the trunk.
+     // Tune these joint requests together instead of increasing hand effort alone.
+     const loads=best.r.loads
+     if(loads?.palm_r>5&&loads?.palm_l>5){
+       control.fingerPaths=true
+       body.lumbarWeight=pick([10,25,40])
+       body.armWeight=pick([2,5,10])
+       body.handWeight=120
+       body.axisWeight={...body.axisWeight,thumb_01_r_flexion:300,thumb_01_l_flexion:300}
+       body.axisGain={...body.axisGain,hand:2,scapula:pick([2,5]),spine_01_flexion:pick([.8,.9,1])}
+       body.axisWeight.spine_02_side_bend=pick([1,4,10,25])
+       const lateral=pick([.5,1,1.8,3])
+       for(let i=1;i<=5;i++)body.axisGain['spine_0'+i+'_side_bend']=lateral
+     }
      return {control,rest:best.rest,method:'lumbar recruitment'}
    }
    // Re-test a stable base with independent finger paths. Preserve the leg

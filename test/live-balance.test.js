@@ -164,6 +164,7 @@ test('Warrior I settles and stays supported beyond the previous late fall',async
 
 for(const [name,supports] of [
   ['Goddess',['foot_l','foot_r']],
+  ['Child’s Pose',['shin_l','shin_r','foot_l','foot_r']],
   ['Revolved Head to Knee',['pelvis','foot_r','shin_l']],
   ['Eagle',['foot_l']],
   ['Crocodile',['pelvis','torso']],
@@ -196,6 +197,12 @@ for(const [name,supports] of [
     assert.ok(trace>1+2*Math.cos(5*Math.PI/180))
     for(const k of hands)assert.ok(Math.abs(d.qpos[k]-rest.pose[k])<10*Math.PI/180,axes[k-7].name)
     for(let k=0;k<d.nefc;k++)if(d.efc_type[k]===3)assert.ok(Math.abs(d.efc_force[k])<1)
+    if(name==='Child’s Pose'&&i>50){
+      for(const id of ['palm','shin','foot']){
+        const [left,right]=['l','r'].map(side=>a.sites.find(s=>s.name===id+'_'+side)?.normal)
+        assert.ok(left>5&&right>5&&Math.abs(left-right)<10)
+      }
+    }
     if(name==='Goddess'&&i>50){
       const [left,right]=supports.map(id=>a.sites.find(s=>s.name===id)?.normal)
       assert.ok(left>300&&right>300&&Math.abs(left-right)<10)
@@ -232,3 +239,15 @@ test('Eagle can refit an older muscle seed after enabling the finger tendons',as
   assert.equal(restForRig({muscles:[...e.muscles,{ids:['unexpected']}]},rest),rest)
   assert.doesNotThrow(()=>refitLimit('Eagle',{control,rest},'hand_l_deviation',3,false))
 })
+
+for(const name of ['Extended Puppy','Lizard','Hero']){
+  test(name+' accepts new finger tendons without a saved muscle seed',t=>{
+    const control={fingerPaths:true,body:{handWeight:120}}
+    const sim=trainingBody(name,{pad:.001,...control})
+    t.after(()=>sim.dispose())
+    const session=poseHold(sim,name,null,false,90,control)
+    const {analysis:a}=session.advance(.1)
+    assert.equal(a.assistJoint+a.assistMoment,0)
+    assert.ok(a.rows.length>0&&a.rows.every(m=>m.value>=0&&m.value<=1))
+  })
+}
