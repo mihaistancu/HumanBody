@@ -196,6 +196,7 @@ for(const [name,supports] of [
   ['Extended Puppy',['shin_l','shin_r','palm_l','palm_r','foot_l','foot_r']],
   ['Gate',['shin_r','foot_l']],
   ['Thunderbolt',['shin_l','shin_r','foot_l','foot_r']],
+  ['Lizard',['shin_r','foot_l','palm_l','palm_r']],
   ['Bird Dog',['palm_r','shin_l']],
   ['Airplane',['foot_l']],
   ['Reclining Hero',['scapula_l','scapula_r','foot_l','foot_r','thigh_l','thigh_r','head']],
@@ -579,6 +580,19 @@ for(const [name,supports] of [
       assert.ok(Math.abs(l-r)<2&&Math.abs(lf-rf)<2&&l>150&&lf>150)
       assert.ok(d.qpos[61]>2.5&&d.qpos[71]>2.5&&d.qpos[1]>.28)
       assert.ok(a.sites.every(s=>s.normal<=5||supports.includes(s.name)))
+      assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
+      for(const [k,axis] of axes.entries())
+        assert.ok(Math.abs(d.qpos[k+7]-rest.pose[k+7])<Math.PI/180,axis.name)
+    }
+    if(name==='Lizard'){
+      const light=['foot_r']
+      const [shin,foot,l,r,toe]=[...supports,...light].map(id=>a.sites.find(s=>s.name===id).normal)
+      assert.ok(shin>200&&foot>220&&l>25&&r>100&&toe>5&&toe<20)
+      const {byId}=sim.directEnvironment()
+      const front=3*byId.foot_l
+      assert.ok(d.xpos[front+2]>.25&&d.xpos[front]>d.xpos[3*byId.hand_l])
+      assert.ok(d.xpos[raised+1]<-.45&&d.qpos[71]>1.45&&d.qpos[71]<1.9)
+      assert.ok(a.sites.every(s=>s.normal<=5||light.includes(s.name)||supports.includes(s.name)))
       assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
       for(const [k,axis] of axes.entries())
         assert.ok(Math.abs(d.qpos[k+7]-rest.pose[k+7])<Math.PI/180,axis.name)

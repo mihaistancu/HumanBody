@@ -115,7 +115,7 @@ export function buildLibrary(original){
   add('Camel','Ustrasana',{...tilt(-22),...bend(-40),...gaze(-42),...legs(-22,91.3,7,0,-60),...arms(-46,-4,0,1)})
   add('Gate','Parighasana',{...bend(0,36),...L(0,0,60,7,0,35),...R(0,90,7,0,-45),...A(10,28,3,2,-86,0,4),...B(0,154)},front)
   add('Thunderbolt','Vajrasana',{...legs(56.25,148,1,-1,-60),...arms(16,5,39)})
-  add('Lizard','Utthan Pristhasana',{...L(86,128,15,15),...palm(90),...tilt(51),...R(19,76,6,0,-45),...bend(47)})
+  add('Lizard','Utthan Pristhasana',{...L(142,94,34,8,10),...palm(90),...tilt(51),...R(19,60,6,0,-45),...bend(47)})
   add('Half Splits','Ardha Hanumanasana',{...kneel,...L(60,0,3,0,16),...bend(60),...arms(69,6)})
   add('Thread the Needle','Parsva Balasana',{...tilt(101),...bend(15,0,-41),...gaze(-12),...legs(101,90,6,0,-47),...A(99,20,0,0,-20,0,64),...B(152,-2,0,1,-86,0,-1)},oblique)
   section('Seated')
