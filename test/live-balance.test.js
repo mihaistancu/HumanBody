@@ -194,6 +194,7 @@ for(const [name,supports] of [
   ['Extended Hand to Big Toe',['foot_l']],
   ['Standing Figure Four',['foot_l']],
   ['Extended Puppy',['shin_l','shin_r','palm_l','palm_r','foot_l','foot_r']],
+  ['Gate',['shin_r','foot_l']],
   ['Bird Dog',['palm_r','shin_l']],
   ['Airplane',['foot_l']],
   ['Reclining Hero',['scapula_l','scapula_r','foot_l','foot_r','thigh_l','thigh_r','head']],
@@ -557,6 +558,17 @@ for(const [name,supports] of [
       assert.ok(loads[0]>220&&loads[2]>50&&d.qpos[1]>.4)
       assert.ok(d.qpos[61]>1.5&&d.qpos[71]>1.5)
       assert.ok(a.sites.every(s=>s.normal<=5||supports.includes(s.name)))
+      assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
+      for(const [k,axis] of axes.entries())
+        assert.ok(Math.abs(d.qpos[k+7]-rest.pose[k+7])<Math.PI/180,axis.name)
+    }
+    if(name==='Gate'){
+      const light=['foot_r']
+      const [shin,foot,toe]=[...supports,...light].map(id=>a.sites.find(s=>s.name===id).normal)
+      assert.ok(shin>460&&foot>165&&toe>5&&toe<15)
+      assert.ok(d.qpos[71]<.04&&d.qpos[61]>1.5&&d.qpos[61]<1.75)
+      assert.ok([8,11,14,17,20].reduce((sum,k)=>sum+d.qpos[k],0)>.55)
+      assert.ok(a.sites.every(s=>s.normal<=5||light.includes(s.name)||supports.includes(s.name)))
       assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
       for(const [k,axis] of axes.entries())
         assert.ok(Math.abs(d.qpos[k+7]-rest.pose[k+7])<Math.PI/180,axis.name)
