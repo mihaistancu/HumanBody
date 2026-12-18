@@ -195,6 +195,7 @@ for(const [name,supports] of [
   ['Standing Figure Four',['foot_l']],
   ['Extended Puppy',['shin_l','shin_r','palm_l','palm_r','foot_l','foot_r']],
   ['Gate',['shin_r','foot_l']],
+  ['Thunderbolt',['shin_l','shin_r','foot_l','foot_r']],
   ['Bird Dog',['palm_r','shin_l']],
   ['Airplane',['foot_l']],
   ['Reclining Hero',['scapula_l','scapula_r','foot_l','foot_r','thigh_l','thigh_r','head']],
@@ -573,6 +574,15 @@ for(const [name,supports] of [
       for(const [k,axis] of axes.entries())
         assert.ok(Math.abs(d.qpos[k+7]-rest.pose[k+7])<Math.PI/180,axis.name)
     }
+    if(name==='Thunderbolt'){
+      const [l,r,lf,rf]=supports.map(id=>a.sites.find(s=>s.name===id).normal)
+      assert.ok(Math.abs(l-r)<2&&Math.abs(lf-rf)<2&&l>150&&lf>150)
+      assert.ok(d.qpos[61]>2.5&&d.qpos[71]>2.5&&d.qpos[1]>.28)
+      assert.ok(a.sites.every(s=>s.normal<=5||supports.includes(s.name)))
+      assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
+      for(const [k,axis] of axes.entries())
+        assert.ok(Math.abs(d.qpos[k+7]-rest.pose[k+7])<Math.PI/180,axis.name)
+    }
     if(name==='Bird Dog'){
       assert.ok(d.xpos[raised]>.30)
       assert.ok(d.xpos[sim.directEnvironment().byId.hand_l*3+1]>.30)
@@ -679,6 +689,27 @@ test('Per-joint contact sensing preserves grouped ground loads and moments',t=>{
     for(const k of ['x','z']){
       const total=parts.reduce((v,p)=>v+p.at[k]*p.normal,0)
       assert.ok(Math.abs(s.at[k]*s.normal-total)<1e-6)
+    }
+  }
+})
+
+test('Thunderbolt keeps both quadriceps groups extending through deep knee flexion',t=>{
+  const sim=trainingBody('Thunderbolt',{pad:.001,bilateral:true,kneeWrap:'close'})
+  t.after(()=>sim.dispose())
+  const e=sim.directEnvironment(),{data:d,axes,muscles}=e
+  for(const side of ['r','l']){
+    const k=axes.findIndex(a=>a.name==='shin_'+side+'_flexion')+7
+    assert.ok(k>=7)
+    const paths=muscles.flatMap((m,i)=>/^(rectus_femoris|vastus_.*)_/.test(m.ids[0])&&m.side===side?[i]:[])
+    assert.equal(paths.length,4)
+    for(let angle=0;angle<=160;angle+=2){
+      d.qpos[k]=angle*Math.PI/180
+      e.inverseAtRest()
+      for(const path of paths){
+        const start=d.moment_rowadr[path]
+        const index=d.moment_colind.slice(start,start+d.moment_rownnz[path]).indexOf(k-1)
+        assert.ok(index>=0&&d.actuator_moment[start+index]<-.025,muscles[path].name+' at '+angle)
+      }
     }
   }
 })

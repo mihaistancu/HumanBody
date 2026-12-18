@@ -16,7 +16,7 @@ export function splitFeet(rig,hulls,{arch=true,hallux=true,pad=0,stiffness=archS
   if(arch&&(!Number.isFinite(stiffness)||stiffness<=0))throw Error('Invalid arch stiffness')
   if(!arch&&!hallux)return {rig,hulls}
   const meta=structuredClone(rig.meta),parts={...hulls}
-  if(kneeWrap)meta.kneeWrap=true
+  if(kneeWrap)meta.kneeWrap=kneeWrap
   for(const s of ['r','l']){
     const foot='foot_'+s,toes='toes_'+s,mid='arch_'+s,big='hallux_'+s
     const base=meta.joints.find(j=>j.name===foot),toe=meta.joints.find(j=>j.name===toes)

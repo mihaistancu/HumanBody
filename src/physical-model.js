@@ -126,13 +126,19 @@ export function physicalModel(rig,hulls,kg=70,load=0,friction=.9){
     let points=st.attachments
     const wrap=meta.kneeWrap&&st.layer==='muscles'&&st.group==='quads'
     const side=st.id.at(-1)
+    const close=wrap&&meta.kneeWrap==='close'
     if(wrap){
       const thigh='thigh_'+side,knee='shin_'+side
       const center=vec(joints[knee].position).sub(vec(joints[thigh].position))
       const firstShin=points.findIndex(p=>p.joint===knee)
       if(firstShin<2||points[firstShin-1].joint!==thigh)throw Error('Missing knee path for '+st.id)
-      points=[...points.slice(0,firstShin-1),
-        {joint:thigh,offset:[center.x,center.y+.09,center.z+.034]},
+      // Near-tangent sites keep the tendon on the front arc at deep
+      // flexion. Retain the original path for previously fitted holds.
+      const turn=close?[
+        {joint:thigh,offset:[center.x,center.y+.006,center.z+.0322]},
+        {joint:knee,offset:[0,-.006,.0322]}
+      ]:[{joint:thigh,offset:[center.x,center.y+.09,center.z+.034]}]
+      points=[...points.slice(0,firstShin-1),...turn,
         {joint:knee,offset:[0,-.045,.032]}]
     }
     if(st.layer!=='muscles'||!points||points.length<2||points.some(p=>!joints[p.joint]||joints[p.joint].ease))continue
@@ -140,7 +146,7 @@ export function physicalModel(rig,hulls,kg=70,load=0,friction=.9){
     const refs=points.map(({joint,offset},i)=>{
       const name='s'+paths.length+'_'+i
       sites[joint]=(sites[joint]||'')+`<site name="${name}" pos="${offset.join(' ')}" size=".001"/>`
-      const guide=wrap&&i===points.length-1?`<geom geom="patella_${side}" sidesite="anterior_${side}"/>`:''
+      const guide=wrap&&i===points.length-(close?2:1)?`<geom geom="patella_${side}" sidesite="anterior_${side}"/>`:''
       return guide+`<site site="${name}"/>`
     })
     paths.push({st,refs:refs.join('')})
