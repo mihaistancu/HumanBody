@@ -154,7 +154,7 @@ export function buildLibrary(original){
   add('Downward-Facing Dog','Adho Mukha Svanasana',dog,sideView,'down dog downward dog downdog')
   add('Three-Legged Dog','Eka Pada Adho Mukha Svanasana',{...dog,...L(-14,0,0,0,-42)},sideView,'three legged downward dog')
   add('Dolphin','Ardha Pincha Mayurasana',{...dog,...tilt(143),...arms(143,1,86,0,-164)},sideView)
-  add('Crow','Bakasana',{...tilt(87),...bend(20),...gaze(-49),...legs(146,140,36,8,-35),...arms(50,2,50,-30,-146,-92,2)},oblique,'crane kakasana')
+  add('Crow','Bakasana',{...tilt(87),...bend(20),...gaze(-49),...legs(149,144,33,8,-35),...arms(58,2,40,-34,-146,-105,-6)},oblique,'crane kakasana')
   add('Side Crow','Parsva Bakasana',{...tilt(90,-36),...bend(23,5,14),...gaze(-49),...L(122,139,12,0,-39),...R(131,139,23,0,-39),...A(65,-3,50,-30,-146,-92),...B(54,-3,51,-30,-146,-92,-1)},oblique,'side crane')
   // Level palms under the center of mass, with the seat and crossed feet lifted.
   add('Scale','Tolasana',{...tilt(-9),...bend(90),...gaze(-26),...L(107,106,16,60,8,34,-20),...R(107,128,16,60,8,35,-30),...arms(53,36,15,-50,-101,-106,23),...flatHands},front)
