@@ -197,7 +197,7 @@ export function buildLibrary(original){
   add('Side-Reclining Leg Lift','Anantasana',{...tilt(0,90),...L(),...R(0,0,81),...A(9,158,119,2,-86,0,1),...B(0,68)},front)
   section('Inversions',sideView)
   add('Handstand','Adho Mukha Vrksasana',handstand,oblique)
-  add('Supported Headstand','Salamba Sirsasana',{...tilt(191),...gaze(4),...arms(162,4,109,0,-83),...point},oblique,'headstand shirshasana')
+  add('Supported Headstand','Salamba Sirsasana',{...tilt(180),...gaze(4),...arms(176,4,92,0,-83),...point},oblique,'headstand shirshasana')
   add('Feathered Peacock','Pincha Mayurasana',{...tilt(179),...legs(0,0,0,0,-45),...arms(169,6,92,1,-162,0,-2)},sideView,'forearm stand')
   add('Supported Shoulderstand','Salamba Sarvangasana',{...tilt(-194),...bend(66),...gaze(60),...legs(0,0,0,0,-45),...arms(17,4,112,12,-142,0,-1)},sideView,'shoulder stand')
   add('Plow','Halasana',{...tilt(-168),...bend(44),...gaze(59),...L(117,0,6,0,-27),...R(117,0,8,-5,-27),...arms(-47,6,1,0,-165)},sideView,'plough')
