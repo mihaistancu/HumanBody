@@ -228,6 +228,7 @@ for(const [name,supports] of [
   ['Eight-Angle',['palm_r','palm_l']],
   ['Sage Koundinya I',['palm_r','palm_l']],
   ['Sage Koundinya II',['palm_r','palm_l']],
+  ['Bow',['pelvis']],
   ['Bird Dog',['palm_r','shin_l']],
   ['Airplane',['foot_l']],
   ['Reclining Hero',['scapula_l','scapula_r','foot_l','foot_r','thigh_l','thigh_r','head']],
@@ -988,6 +989,26 @@ for(const [name,supports] of [
       }
       list.delete()
       assert.ok(touching)
+      assert.ok(a.sites.every(s=>s.normal<=5||supports.includes(s.name)))
+      assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
+      for(const [k,axis] of axes.entries())
+        assert.ok(Math.abs(d.qpos[k+7]-rest.pose[k+7])<Math.PI/180,axis.name)
+    }
+    if(name==='Bow'){
+      const ids=sim.directEnvironment().byId
+      for(const side of ['r','l']){
+        assert.ok(d.xpos[ids['foot_'+side]*3+1]>.6)
+        assert.ok(d.xpos[ids['shin_'+side]*3+1]>.4)
+      }
+      assert.ok(Math.abs(d.qpos[61]-d.qpos[71])<.01)
+      const list=d.contact, sides=new Set()
+      for(let j=0;j<d.ncon;j++){
+        const c=list.get(j)
+        if(c.geom1!==0&&c.pos[1]>.60)sides.add(Math.sign(c.pos[0]))
+        c.delete()
+      }
+      list.delete()
+      assert.equal(sides.size,2)
       assert.ok(a.sites.every(s=>s.normal<=5||supports.includes(s.name)))
       assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
       for(const [k,axis] of axes.entries())
