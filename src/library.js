@@ -163,7 +163,8 @@ export function buildLibrary(original){
   add('Peacock','Mayurasana',{...tilt(86),...gaze(-36),...legs(-9,0,0,0,-45),...arms(32,-28,23,16,-38,-60,-18),...bend(17)})
   add('Firefly','Tittibhasana',{...tilt(0),...bend(58),...legs(130,0,45,12,-36),...arms(56,0,3,-30,-146,-92,3)},oblique)
   add('Shoulder-Pressing Pose','Bhujapidasana',{...bend(79),...L(120,115,29,60,-39,2,1),...R(117,119,29,51,-38),...arms(40,11,22,-25,-145,-105,0),root:{flexion:-19},neck:{flexion:-25}},front)
-  add('Eight-Angle','Astavakrasana',{...tilt(28),...bend(19,5,-11),...gaze(-28),...L(150,10,52,38,-42),...R(112,-5,-14,10,-41,0,9),...A(-5,6,103,-24,-146,-90,-5),...B(-7,7,100,-24,-146,-89,-2)},oblique)
+  add('Eight-Angle','Astavakrasana',{root:{flexion:11,rotation:16,side_bend:2},...bend(59,-28,-37),...gaze(-28),
+    ...L(123,10,11,58,-42),...R(110,1,-14,29,-41,0,9),...A(16,34,27,-32,-151,-105,30),...B(47,24,21,-26,-146,-95,23)},oblique)
   add('Sage Koundinya I','Eka Pada Koundinyasana I',{...tilt(73,24),...bend(5,0,19),...gaze(-28),...L(-24,0,0,0,-42),...R(150,0,90,0,-41),...A(1,4,99,-29,-146,-91),...B(-8,9,96,-26,-146,-91,1)},oblique,'koundinyanasana i')
   add('Sage Koundinya II','Eka Pada Koundinyasana II',{...balance,...tilt(88),...palm(3,66),...L(150,0,81,8,-41),...R(-7,0,3,0,-40)},oblique,'flying splits koundinyanasana ii')
   section('Backbends & prone',sideView)

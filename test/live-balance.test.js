@@ -225,6 +225,7 @@ for(const [name,supports] of [
   ['Scale',['palm_r','palm_l']],
   ['Peacock',['palm_r','palm_l']],
   ['Shoulder-Pressing Pose',['palm_r','palm_l']],
+  ['Eight-Angle',['palm_r','palm_l']],
   ['Bird Dog',['palm_r','shin_l']],
   ['Airplane',['foot_l']],
   ['Reclining Hero',['scapula_l','scapula_r','foot_l','foot_r','thigh_l','thigh_r','head']],
@@ -927,6 +928,26 @@ for(const [name,supports] of [
       }
       list.delete()
       assert.equal(sides.size,2)
+      assert.ok(a.sites.every(s=>s.normal<=5||supports.includes(s.name)))
+      assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
+      for(const [k,axis] of axes.entries())
+        assert.ok(Math.abs(d.qpos[k+7]-rest.pose[k+7])<Math.PI/180,axis.name)
+    }
+    if(name==='Eight-Angle'){
+      const ids=sim.directEnvironment().byId
+      const l=ids.foot_l*3,r=ids.foot_r*3
+      assert.ok(d.xpos[r]>d.xpos[l]&&d.xpos[l]>.35&&d.xpos[r+1]>.27&&d.xpos[l+1]>.38)
+      assert.ok(Math.hypot(...[0,1,2].map(j=>d.xpos[l+j]-d.xpos[r+j]))<.13)
+      assert.ok(d.qpos[61]<.2&&d.qpos[71]<.2)
+      const list=d.contact
+      let touching=false
+      for(let j=0;j<d.ncon;j++){
+        const c=list.get(j)
+        if(c.geom1!==0&&c.pos[0]>.2&&c.pos[1]>.28&&c.pos[2]>.35)touching=true
+        c.delete()
+      }
+      list.delete()
+      assert.ok(touching)
       assert.ok(a.sites.every(s=>s.normal<=5||supports.includes(s.name)))
       assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
       for(const [k,axis] of axes.entries())
