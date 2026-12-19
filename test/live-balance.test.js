@@ -236,6 +236,7 @@ for(const [name,supports] of [
   ['Upward Facing Two-Foot Staff',['forearm_r','forearm_l','foot_r','foot_l']],
   ['Wild Thing',['palm_l','foot_r','foot_l']],
   ['Supine Twist',['pelvis','scapula_r','forearm_l']],
+  ['Side-Reclining Leg Lift',['scapula_l','arm_l','thigh_l']],
   ['Bird Dog',['palm_r','shin_l']],
   ['Airplane',['foot_l']],
   ['Reclining Hero',['scapula_l','scapula_r','foot_l','foot_r','thigh_l','thigh_r','head']],
@@ -1098,6 +1099,14 @@ for(const [name,supports] of [
       assert.ok([9,12,15,18,21].reduce((sum,i)=>sum+d.qpos[i],0)<-.55)
       assert.ok(d.qpos[61]>1.2&&d.qpos[71]>1.2)
       assert.ok(a.sites.every(s=>s.normal<=5||supports.includes(s.name)))
+      assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
+      for(const [k,axis] of axes.entries())
+        assert.ok(Math.abs(d.qpos[k+7]-rest.pose[k+7])<Math.PI/180,axis.name)
+    }
+    if(name==='Side-Reclining Leg Lift'){
+      const toe=a.sites.find(s=>s.name==='foot_l')?.normal
+      assert.ok(toe>8&&toe<14&&d.qpos[59]>1.28&&d.qpos[61]<.12&&d.qpos[71]<.12)
+      assert.ok(a.sites.every(s=>s.normal<=5||s.name==='foot_l'||supports.includes(s.name)))
       assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
       for(const [k,axis] of axes.entries())
         assert.ok(Math.abs(d.qpos[k+7]-rest.pose[k+7])<Math.PI/180,axis.name)
