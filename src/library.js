@@ -183,7 +183,7 @@ export function buildLibrary(original){
   add('One-Legged Bridge','Eka Pada Setu Bandha Sarvangasana',{...bridge,...L(67,0,0,0,-34)})
   add('Wheel','Urdhva Dhanurasana',{...tilt(-86),...bend(-45),...gaze(-35),...legs(-59,80,6,0,35,11),...arms(180,9,29,-30,-150,-100)},sideView,'upward bow chakrasana')
   add('Upward Facing Two-Foot Staff','Dwi Pada Viparita Dandasana',{...tilt(-118),...bend(-39),...gaze(-35),...legs(-55,57,7,0,-34),...arms(165,6,112)})
-  add('Wild Thing','Camatkarasana',{...tilt(-60,31),...bend(-26,6,31),...A(-83,12,0,0,-165,-84),...B(171,16),...L(0,0,17),...R(13,91,31)},oblique)
+  add('Wild Thing','Camatkarasana',{...tilt(-60,31),...bend(-26,6,31),...A(-89,12,0,0,-165,-84,22),...B(171,16),...L(0,0,17),...R(13,91,31)},oblique)
   section('Reclining & restorative',above)
   add('Corpse','Savasana',rest,above,'shavasana relaxation')
   add('Reclining Bound Angle','Supta Baddha Konasana',{...tilt(-90),...legs(38,113,60,60,-11,11,27),...arms(9,11,0,0,-10)})
