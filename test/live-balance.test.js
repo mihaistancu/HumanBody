@@ -213,6 +213,7 @@ for(const [name,supports] of [
   ['Marichi I',['pelvis','foot_r','foot_l']],
   ['Marichi III',['pelvis','foot_r','foot_l']],
   ['Sleeping Pigeon',['palm_l','palm_r','thigh_l','thigh_r','foot_l']],
+  ['One-Legged King Pigeon',['thigh_r','thigh_l','foot_l']],
   ['Bird Dog',['palm_r','shin_l']],
   ['Airplane',['foot_l']],
   ['Reclining Hero',['scapula_l','scapula_r','foot_l','foot_r','thigh_l','thigh_r','head']],
@@ -771,6 +772,16 @@ for(const [name,supports] of [
       assert.ok(a.sites.some(s=>s.name==='foot_r'&&s.normal>4))
       assert.ok(d.qpos[61]<.12&&d.qpos[71]>1.7)
       assert.ok(a.sites.every(s=>s.normal<=5||s.name==='foot_r'||supports.includes(s.name)))
+      assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
+      for(const [k,axis] of axes.entries())
+        assert.ok(Math.abs(d.qpos[k+7]-rest.pose[k+7])<Math.PI/180,axis.name)
+    }
+    if(name==='One-Legged King Pigeon'){
+      assert.ok(d.xpos[raised]>.37&&d.qpos[61]>1.35)
+      const {byId}=sim.directEnvironment()
+      for(const finger of ['middle_03_l','middle_03_r'])
+        assert.ok(Math.hypot(...[0,1,2].map(k=>d.xpos[3*byId[finger]+k]-d.xpos[3*byId.hallux_r+k]))<.145)
+      assert.ok(a.sites.every(s=>s.normal<=5||supports.includes(s.name)))
       assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
       for(const [k,axis] of axes.entries())
         assert.ok(Math.abs(d.qpos[k+7]-rest.pose[k+7])<Math.PI/180,axis.name)
