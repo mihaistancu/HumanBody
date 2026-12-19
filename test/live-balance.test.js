@@ -224,6 +224,7 @@ for(const [name,supports] of [
   ['Side Crow',['palm_r','palm_l']],
   ['Scale',['palm_r','palm_l']],
   ['Peacock',['palm_r','palm_l']],
+  ['Shoulder-Pressing Pose',['palm_r','palm_l']],
   ['Bird Dog',['palm_r','shin_l']],
   ['Airplane',['foot_l']],
   ['Reclining Hero',['scapula_l','scapula_r','foot_l','foot_r','thigh_l','thigh_r','head']],
@@ -908,6 +909,24 @@ for(const [name,supports] of [
         assert.ok(d.xpos[ankle+1]>.25&&Math.abs(d.xpos[ankle+1]-d.xpos[head*3+1])<.18)
         assert.ok(Math.abs(d.xpos[elbow])<.105&&d.xpos[elbow+1]<d.xpos[ids.spine_03*3+1])
       }
+      assert.ok(a.sites.every(s=>s.normal<=5||supports.includes(s.name)))
+      assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
+      for(const [k,axis] of axes.entries())
+        assert.ok(Math.abs(d.qpos[k+7]-rest.pose[k+7])<Math.PI/180,axis.name)
+    }
+    if(name==='Shoulder-Pressing Pose'){
+      const ids=sim.directEnvironment().byId
+      assert.ok(d.xpos[ids.foot_l*3]<0&&d.xpos[ids.foot_r*3]>0)
+      assert.ok(d.xpos[ids.pelvis*3+1]>.11)
+      for(const side of ['r','l'])assert.ok(d.xpos[ids['foot_'+side]*3+1]>.08)
+      const list=d.contact, sides=new Set()
+      for(let j=0;j<d.ncon;j++){
+        const c=list.get(j)
+        if(c.geom1!==0&&c.pos[1]>.25&&c.pos[1]<.35)sides.add(Math.sign(c.pos[0]))
+        c.delete()
+      }
+      list.delete()
+      assert.equal(sides.size,2)
       assert.ok(a.sites.every(s=>s.normal<=5||supports.includes(s.name)))
       assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
       for(const [k,axis] of axes.entries())
