@@ -168,7 +168,9 @@ export function buildLibrary(original){
   add('Sage Koundinya I','Eka Pada Koundinyasana I',{root:{flexion:62.2,rotation:54.3,side_bend:2.4},...bend(51.8,-15.7,-41.3),...gaze(-47.4,-9.6),
     ...L(11,0,25,55,-42),...R(112,0,-21,31,-41,0,-4),...A(68.3,14.5,10.1,-81.3,-152,-108,7.8),...B(29.3,38,54.1,-12.9,-137,-112,24.8),
     hand_l:{flexion:-108,deviation:-21},hand_r:{flexion:-112,deviation:-21}},oblique,'koundinyanasana i')
-  add('Sage Koundinya II','Eka Pada Koundinyasana II',{...balance,...tilt(88),...palm(3,66),...L(150,0,81,8,-41),...R(-7,0,3,0,-40)},oblique,'flying splits koundinyanasana ii')
+  add('Sage Koundinya II','Eka Pada Koundinyasana II',{root:{flexion:77.6,rotation:20.7,side_bend:6.7},...bend(10.1,32.1,-4.6),...gaze(-28,.5),
+    ...L(148,4,53,12,-43,2),...R(0,7,-10,2,-40,1),...A(21,40.3,12.9,-70.9,-161,-110,40.6),...B(8.3,20.8,46.9,-6,-147,-111,-4.1),
+    hand_l:{flexion:-110,deviation:-12},hand_r:{flexion:-111,deviation:-8}},oblique,'flying splits koundinyanasana ii')
   section('Backbends & prone',sideView)
   add('Cobra','Bhujangasana',{...tilt(76),...bend(-40),...gaze(-28),...legs(-14,0,5,0,-47),...arms(-23,5,81,-25,-146,-69,-1)})
   add('Sphinx','Salamba Bhujangasana',{...prone,...tilt(80),...legs(-10,0,6,0,-44),...bend(-28),...gaze(-37),...arms(43,3,95,0,-165)})
