@@ -238,6 +238,7 @@ for(const [name,supports] of [
   ['Supine Twist',['pelvis','scapula_r','forearm_l']],
   ['Side-Reclining Leg Lift',['scapula_l','arm_l','thigh_l']],
   ['Supported Headstand',['forearm_r','forearm_l','radius_r','radius_l','head']],
+  ['Feathered Peacock',['forearm_r','forearm_l']],
   ['Bird Dog',['palm_r','shin_l']],
   ['Airplane',['foot_l']],
   ['Reclining Hero',['scapula_l','scapula_r','foot_l','foot_r','thigh_l','thigh_r','head']],
@@ -1117,6 +1118,17 @@ for(const [name,supports] of [
       for(let j=0;j<4;j+=2)assert.ok(Math.abs(loads[j]-loads[j+1])<2)
       assert.ok(loads[4]>220&&loads[4]<260&&d.qpos[61]<.08&&d.qpos[71]<.08)
       assert.ok(a.sites.every(s=>s.normal<=5||supports.includes(s.name)))
+      assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
+      for(const [k,axis] of axes.entries())
+        assert.ok(Math.abs(d.qpos[k+7]-rest.pose[k+7])<Math.PI/180,axis.name)
+    }
+    if(name==='Feathered Peacock'){
+      const light=['radius_r','radius_l']
+      const [r,l,x,y]=[...supports,...light].map(id=>a.sites.find(s=>s.name===id).normal)
+      assert.ok(Math.abs(r-l)<1&&Math.abs(x-y)<1&&x>6&&x<9&&y>6&&y<9)
+      assert.ok(d.qpos[61]<.09&&d.qpos[71]<.09&&d.xpos[raised]>1.45)
+      assert.ok(!a.sites.some(s=>s.name==='head'&&s.normal>0))
+      assert.ok(a.sites.every(s=>s.normal<=5||light.includes(s.name)||supports.includes(s.name)))
       assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
       for(const [k,axis] of axes.entries())
         assert.ok(Math.abs(d.qpos[k+7]-rest.pose[k+7])<Math.PI/180,axis.name)
