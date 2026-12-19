@@ -216,6 +216,7 @@ for(const [name,supports] of [
   ['One-Legged King Pigeon',['thigh_r','thigh_l','foot_l']],
   ['One-Legged King Pigeon II',['shin_r','foot_l']],
   ['Pigeon',['palm_l','palm_r','foot_l','foot_r','shin_l','shin_r']],
+  ['Plank',['palm_l','palm_r','foot_l','foot_r']],
   ['Bird Dog',['palm_r','shin_l']],
   ['Airplane',['foot_l']],
   ['Reclining Hero',['scapula_l','scapula_r','foot_l','foot_r','thigh_l','thigh_r','head']],
@@ -809,6 +810,16 @@ for(const [name,supports] of [
       const loads=supports.map(id=>a.sites.find(s=>s.name===id).normal)
       for(let j=0;j<loads.length;j+=2)assert.ok(Math.abs(loads[j]-loads[j+1])<2)
       assert.ok(d.qpos[4]<-.48&&d.qpos[61]>1.5&&d.qpos[71]>1.5)
+      assert.ok(a.sites.every(s=>s.normal<=5||supports.includes(s.name)))
+      assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
+      for(const [k,axis] of axes.entries())
+        assert.ok(Math.abs(d.qpos[k+7]-rest.pose[k+7])<Math.PI/180,axis.name)
+    }
+    if(name==='Plank'){
+      const loads=supports.map(id=>a.sites.find(s=>s.name===id).normal)
+      for(let j=0;j<loads.length;j+=2)assert.ok(Math.abs(loads[j]-loads[j+1])<2)
+      assert.ok(loads[0]>210&&loads[2]>100)
+      assert.ok(d.qpos[61]<.05&&d.qpos[71]<.05&&Math.abs(d.qpos[34])<.08&&Math.abs(d.qpos[49])<.08)
       assert.ok(a.sites.every(s=>s.normal<=5||supports.includes(s.name)))
       assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
       for(const [k,axis] of axes.entries())
