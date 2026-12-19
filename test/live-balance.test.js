@@ -207,6 +207,7 @@ for(const [name,supports] of [
   ['Hero',['shin_l','shin_r','foot_l','foot_r']],
   ['Heron',['pelvis','foot_r']],
   ['Head to Knee',['pelvis','foot_r','shin_l','foot_l']],
+  ['Cow Face',['pelvis','foot_r','foot_l']],
   ['Bird Dog',['palm_r','shin_l']],
   ['Airplane',['foot_l']],
   ['Reclining Hero',['scapula_l','scapula_r','foot_l','foot_r','thigh_l','thigh_r','head']],
@@ -710,6 +711,14 @@ for(const [name,supports] of [
       assert.ok(a.sites.find(s=>s.name==='pelvis').normal>400)
       assert.ok(d.qpos[61]>2&&d.qpos[71]<.17&&d.qpos[4]>.13)
       assert.ok(d.qpos[34]>-.05&&d.qpos[49]>-.05)
+      assert.ok(a.sites.every(s=>s.normal<=5||supports.includes(s.name)))
+      assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
+      for(const [k,axis] of axes.entries())
+        assert.ok(Math.abs(d.qpos[k+7]-rest.pose[k+7])<Math.PI/180,axis.name)
+    }
+    if(name==='Cow Face'){
+      assert.ok(a.sites.find(s=>s.name==='pelvis').normal>575)
+      assert.ok(d.qpos[61]>2.3&&d.qpos[71]>2.1&&d.qpos[46]>2.8&&d.qpos[31]<-.55)
       assert.ok(a.sites.every(s=>s.normal<=5||supports.includes(s.name)))
       assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
       for(const [k,axis] of axes.entries())
