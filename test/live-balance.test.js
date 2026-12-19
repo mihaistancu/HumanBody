@@ -212,6 +212,7 @@ for(const [name,supports] of [
   ['Bharadvaja’s Twist',['pelvis','foot_r','foot_l']],
   ['Marichi I',['pelvis','foot_r','foot_l']],
   ['Marichi III',['pelvis','foot_r','foot_l']],
+  ['Sleeping Pigeon',['palm_l','palm_r','thigh_l','thigh_r','foot_l']],
   ['Bird Dog',['palm_r','shin_l']],
   ['Airplane',['foot_l']],
   ['Reclining Hero',['scapula_l','scapula_r','foot_l','foot_r','thigh_l','thigh_r','head']],
@@ -760,6 +761,16 @@ for(const [name,supports] of [
       assert.ok([9,12,15,18,21].reduce((sum,k)=>sum+d.qpos[k],0)>.52)
       assert.ok(d.qpos[61]<.16&&d.qpos[71]>1.8)
       assert.ok(a.sites.every(s=>s.normal<=5||supports.includes(s.name)))
+      assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
+      for(const [k,axis] of axes.entries())
+        assert.ok(Math.abs(d.qpos[k+7]-rest.pose[k+7])<Math.PI/180,axis.name)
+    }
+    if(name==='Sleeping Pigeon'){
+      const [l,r]=supports.map(id=>a.sites.find(s=>s.name===id).normal)
+      assert.ok(Math.abs(l-r)<2&&l>35)
+      assert.ok(a.sites.some(s=>s.name==='foot_r'&&s.normal>4))
+      assert.ok(d.qpos[61]<.12&&d.qpos[71]>1.7)
+      assert.ok(a.sites.every(s=>s.normal<=5||s.name==='foot_r'||supports.includes(s.name)))
       assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
       for(const [k,axis] of axes.entries())
         assert.ok(Math.abs(d.qpos[k+7]-rest.pose[k+7])<Math.PI/180,axis.name)
