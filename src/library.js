@@ -165,7 +165,9 @@ export function buildLibrary(original){
   add('Shoulder-Pressing Pose','Bhujapidasana',{...bend(79),...L(120,115,29,60,-39,2,1),...R(117,119,29,51,-38),...arms(40,11,22,-25,-145,-105,0),root:{flexion:-19},neck:{flexion:-25}},front)
   add('Eight-Angle','Astavakrasana',{root:{flexion:11,rotation:16,side_bend:2},...bend(59,-28,-37),...gaze(-28),
     ...L(123,10,11,58,-42),...R(110,1,-14,29,-41,0,9),...A(16,34,27,-32,-151,-105,30),...B(47,24,21,-26,-146,-95,23)},oblique)
-  add('Sage Koundinya I','Eka Pada Koundinyasana I',{...tilt(73,24),...bend(5,0,19),...gaze(-28),...L(-24,0,0,0,-42),...R(150,0,90,0,-41),...A(1,4,99,-29,-146,-91),...B(-8,9,96,-26,-146,-91,1)},oblique,'koundinyanasana i')
+  add('Sage Koundinya I','Eka Pada Koundinyasana I',{root:{flexion:62.2,rotation:54.3,side_bend:2.4},...bend(51.8,-15.7,-41.3),...gaze(-47.4,-9.6),
+    ...L(11,0,25,55,-42),...R(112,0,-21,31,-41,0,-4),...A(68.3,14.5,10.1,-81.3,-152,-108,7.8),...B(29.3,38,54.1,-12.9,-137,-112,24.8),
+    hand_l:{flexion:-108,deviation:-21},hand_r:{flexion:-112,deviation:-21}},oblique,'koundinyanasana i')
   add('Sage Koundinya II','Eka Pada Koundinyasana II',{...balance,...tilt(88),...palm(3,66),...L(150,0,81,8,-41),...R(-7,0,3,0,-40)},oblique,'flying splits koundinyanasana ii')
   section('Backbends & prone',sideView)
   add('Cobra','Bhujangasana',{...tilt(76),...bend(-40),...gaze(-28),...legs(-14,0,5,0,-47),...arms(-23,5,81,-25,-146,-69,-1)})
