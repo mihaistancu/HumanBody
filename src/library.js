@@ -130,7 +130,7 @@ export function buildLibrary(original){
   add('Heron','Krounchasana',{...L(119,3,6),...R(116,148,33,60,-47,1),...arms(72,-11,31)})
   add('Seated Forward Bend','Paschimottanasana',{...tilt(36),...bend(32),...legs(125,0,17,12),...arms(144,-8)},sideView,'seated forward fold')
   add('Wide-Angle Seated Forward Bend','Upavistha Konasana',{...open,...tilt(44),...legs(134,0,59),...bend(34),...arms(140,12)},above)
-  add('Head to Knee','Janu Sirsasana',{...tilt(27),...bend(32),...L(126,0,19),...R(147,131,38,60,-20,4,30),...A(144,-8),...B(145,-8)})
+  add('Head to Knee','Janu Sirsasana',{...tilt(27),...bend(32),...L(115,0,12),...R(147,131,38,60,-20,4,30),...arms(124,-6,0,-18)})
   add('Revolved Head to Knee','Parivrtta Janu Sirsasana',{...bend(19,15,-27),...L(90,0,59),...R(128,142,36,60),...A(7,55,6,0,-86,0,1),...B(9,158)},front)
   add('Fire Log','Agnistambhasana',{...lap,...legs(119,101,44,60,-2,0,30)},front,'double pigeon')
   add('Cow Face','Gomukhasana',{...tilt(-1),...L(121,126,24,48,-23,0,-10),...R(125,144,26,55,-23,0,-5),...A(165,5,138,0,-86,0,-1),...B(-44,10,107,-81,-86,5,5)},front)
