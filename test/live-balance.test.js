@@ -235,6 +235,7 @@ for(const [name,supports] of [
   ['Wheel',['palm_r','palm_l','foot_r','foot_l']],
   ['Upward Facing Two-Foot Staff',['forearm_r','forearm_l','foot_r','foot_l']],
   ['Wild Thing',['palm_l','foot_r','foot_l']],
+  ['Supine Twist',['pelvis','scapula_r','forearm_l']],
   ['Bird Dog',['palm_r','shin_l']],
   ['Airplane',['foot_l']],
   ['Reclining Hero',['scapula_l','scapula_r','foot_l','foot_r','thigh_l','thigh_r','head']],
@@ -1088,6 +1089,14 @@ for(const [name,supports] of [
       const ids=sim.directEnvironment().byId
       assert.ok(d.xpos[ids.hand_r*3+1]>.6&&d.qpos[71]<.12&&d.qpos[61]>1.4)
       assert.ok(a.sites.find(s=>s.name==='foot_r').loads.arch_r>160)
+      assert.ok(a.sites.every(s=>s.normal<=5||supports.includes(s.name)))
+      assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
+      for(const [k,axis] of axes.entries())
+        assert.ok(Math.abs(d.qpos[k+7]-rest.pose[k+7])<Math.PI/180,axis.name)
+    }
+    if(name==='Supine Twist'){
+      assert.ok([9,12,15,18,21].reduce((sum,i)=>sum+d.qpos[i],0)<-.55)
+      assert.ok(d.qpos[61]>1.2&&d.qpos[71]>1.2)
       assert.ok(a.sites.every(s=>s.normal<=5||supports.includes(s.name)))
       assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
       for(const [k,axis] of axes.entries())
