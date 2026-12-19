@@ -201,7 +201,7 @@ export function buildLibrary(original){
   add('Feathered Peacock','Pincha Mayurasana',{...tilt(179),...legs(0,0,0,0,-45),...arms(169,6,92,1,-162,0,-2)},sideView,'forearm stand')
   add('Supported Shoulderstand','Salamba Sarvangasana',{...tilt(-194),...bend(76),...gaze(38),...legs(13,0,0,0,-45),...arms(-36,-5,71,-28,-142,8,-1)},sideView,'shoulder stand')
   add('Plow','Halasana',{...tilt(-168),...bend(44),...gaze(59),...L(117,0,6,0,-27),...R(117,0,8,-5,-27),...arms(-47,6,1,0,-165)},sideView,'plough')
-  add('Scorpion','Vrschikasana',{...tilt(212),...bend(-33),...arms(159,4,90,0,-156),...legs(-26,111,6,0,-48),...gaze(-42)})
+  add('Scorpion','Vrschikasana',{...tilt(200),...bend(-33),...arms(166,4,85,0,-156),...legs(-26,111,6,0,-48),...gaze(-42)})
   section('Other exercises')
   for(const name of ['Squat','Biceps curl','T-pose'])add(name,'',original[name],name==='T-pose'?front:oblique)
   return {poses,catalog}
