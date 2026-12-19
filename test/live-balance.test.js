@@ -222,6 +222,7 @@ for(const [name,supports] of [
   ['Dolphin',['forearm_r','forearm_l','foot_r','foot_l']],
   ['Crow',['palm_r','palm_l']],
   ['Side Crow',['palm_r','palm_l']],
+  ['Scale',['palm_r','palm_l']],
   ['Bird Dog',['palm_r','shin_l']],
   ['Airplane',['foot_l']],
   ['Reclining Hero',['scapula_l','scapula_r','foot_l','foot_r','thigh_l','thigh_r','head']],
@@ -879,6 +880,18 @@ for(const [name,supports] of [
       assert.ok(d.xpos[ids.foot_l*3+1]>.40&&d.xpos[ids.foot_r*3+1]>.40)
       assert.ok([9,12,15,18,21].reduce((s,k)=>s+d.qpos[k],0)>.50)
       assert.ok(Math.hypot(...[0,1,2].map(j=>d.xpos[ids.shin_r*3+j]-d.xpos[ids.forearm_r*3+j]))<.12)
+      assert.ok(a.sites.every(s=>s.normal<=5||supports.includes(s.name)))
+      assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
+      for(const [k,axis] of axes.entries())
+        assert.ok(Math.abs(d.qpos[k+7]-rest.pose[k+7])<Math.PI/180,axis.name)
+    }
+    if(name==='Scale'){
+      const loads=supports.map(id=>a.sites.find(s=>s.name===id).normal)
+      for(let j=0;j<loads.length;j+=2)assert.ok(Math.abs(loads[j]-loads[j+1])<2)
+      const ids=sim.directEnvironment().byId
+      assert.ok(loads[0]>340&&d.xpos[ids.pelvis*3+1]>.14)
+      assert.ok(d.xpos[ids.foot_l*3]<0&&d.xpos[ids.foot_r*3]>0)
+      for(const side of ['r','l'])assert.ok(d.xpos[ids['foot_'+side]*3+1]>.05)
       assert.ok(a.sites.every(s=>s.normal<=5||supports.includes(s.name)))
       assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
       for(const [k,axis] of axes.entries())
