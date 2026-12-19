@@ -242,6 +242,7 @@ for(const [name,supports] of [
   ['Supported Shoulderstand',['scapula_r','scapula_l','arm_r','arm_l']],
   ['Plow',['scapula_r','scapula_l','forearm_r','forearm_l']],
   ['Scorpion',['forearm_r','forearm_l','radius_r','radius_l']],
+  ['Squat',['foot_r','foot_l']],
   ['Bird Dog',['palm_r','shin_l']],
   ['Airplane',['foot_l']],
   ['Reclining Hero',['scapula_l','scapula_r','foot_l','foot_r','thigh_l','thigh_r','head']],
@@ -1166,6 +1167,19 @@ for(const [name,supports] of [
       assert.ok(height>.7&&Math.abs(height-d.qpos[1])<1e-8)
       assert.ok(d.qpos[61]>1.9&&d.qpos[71]>1.9&&d.qpos[1]>.7)
       assert.ok([7,10,13,16,19].reduce((sum,i)=>sum+d.qpos[i],0)<-.35)
+      assert.ok(a.sites.every(s=>s.normal<=5||supports.includes(s.name)))
+      assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
+      for(const [k,axis] of axes.entries())
+        assert.ok(Math.abs(d.qpos[k+7]-rest.pose[k+7])<Math.PI/180,axis.name)
+    }
+    if(name==='Squat'){
+      const loads=supports.map(id=>a.sites.find(s=>s.name===id).normal)
+      for(let j=0;j<loads.length;j+=2)assert.ok(Math.abs(loads[j]-loads[j+1])<2)
+      assert.ok(d.qpos[61]>1.85&&d.qpos[71]>1.85)
+      for(const side of ['r','l']){
+        const f=a.sites.find(s=>s.name==='foot_'+side).loads
+        assert.ok(f['foot_'+side]>250&&f['arch_'+side]>10&&f['hallux_'+side]>50)
+      }
       assert.ok(a.sites.every(s=>s.normal<=5||supports.includes(s.name)))
       assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
       for(const [k,axis] of axes.entries())
