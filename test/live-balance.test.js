@@ -231,6 +231,7 @@ for(const [name,supports] of [
   ['Bow',['pelvis']],
   ['Half Frog',['pelvis','forearm_r','foot_r']],
   ['Locust',['pelvis']],
+  ['One-Legged Bridge',['scapula_l','scapula_r','forearm_l','forearm_r','foot_r']],
   ['Bird Dog',['palm_r','shin_l']],
   ['Airplane',['foot_l']],
   ['Reclining Hero',['scapula_l','scapula_r','foot_l','foot_r','thigh_l','thigh_r','head']],
@@ -1044,6 +1045,18 @@ for(const [name,supports] of [
       }
       for(const part of ['foot','shin','hand','forearm','upper_arm'])
         assert.ok(Math.abs(d.xpos[ids[part+'_l']*3+1]-d.xpos[ids[part+'_r']*3+1])<.002)
+      assert.ok(a.sites.every(s=>s.normal<=5||supports.includes(s.name)))
+      assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
+      for(const [k,axis] of axes.entries())
+        assert.ok(Math.abs(d.qpos[k+7]-rest.pose[k+7])<Math.PI/180,axis.name)
+    }
+    if(name==='One-Legged Bridge'){
+      const ids=sim.directEnvironment().byId
+      assert.ok(d.xpos[ids.foot_l*3+1]>.93&&d.qpos[71]<.09)
+      assert.ok(d.xpos[ids.pelvis*3+1]>.19)
+      const normal=id=>a.sites.find(s=>s.name===id)?.normal??0
+      assert.ok(Math.abs(normal('scapula_l')-normal('scapula_r'))<4)
+      assert.ok(!normal('neck_01')&&!normal('neck_02'))
       assert.ok(a.sites.every(s=>s.normal<=5||supports.includes(s.name)))
       assert.ok(a.rows.every(m=>m.value>=0&&m.value<=1))
       for(const [k,axis] of axes.entries())
