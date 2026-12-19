@@ -177,7 +177,7 @@ export function buildLibrary(original){
   add('Upward-Facing Dog','Urdhva Mukha Svanasana',{...tilt(64.02),...toes(6),...legs(-20,0,6,0,-60),...bend(-42),...gaze(-27),...palm(12,1,-97),...flatHands},sideView,'up dog upward dog updog')
   add('Bow','Dhanurasana',{...tilt(97),...bend(-50),...gaze(-29),...legs(-40,101,5,-12,-32),...arms(-91,-11,-3)})
   add('Half Frog','Ardha Bhekasana',{...tilt(90),...bend(-26),...gaze(-30),...L(0,140,11,0,-40),...R(0,0,0,0,-45),...A(-87,-8,8,-35,-86,24),...B(51,4,91,0,-167)})
-  add('Locust','Salabhasana',{...prone,...bend(-29),...legs(-24,0,5,0,-47),...arms(-34,4)})
+  add('Locust','Salabhasana',{...prone,...tilt(112),...bend(-57),...legs(-16,0,5,0,-47),...arms(-25,86,0,-14)})
   add('Crocodile','Makarasana',{...tilt(90),...gaze(-6,55),...legs(0,0,0,0,-45),...A(112,40,113,-33,-132),...B(114,38,112,-32,-132)},above)
   add('Bridge','Setu Bandha Sarvangasana',bridge)
   add('One-Legged Bridge','Eka Pada Setu Bandha Sarvangasana',{...bridge,...L(67,0,0,0,-34)})

@@ -11,7 +11,7 @@ Use Node.js 24 and run `npm ci`, then `npm run dev`. Open the URL printed by Vit
 Choose English, Français or Română in the header. The app starts in a supported browser language and remembers your selection. Pose and muscle searches also accept English names and omit accents. Switching languages keeps the current simulation running.
 
 - Start in Mountain. Use the eye beside **Joint controls** to show joint markers. Drag a marker or use the joint selector and sliders to edit a target.
-- **Model settings → Show all poses** includes all 125 presets, their hold results and any poses saved in this browser. The public site defaults to the 112 presets with recorded 90-second holds.
+- **Model settings → Show all poses** includes all 125 presets, their hold results and any poses saved in this browser. The public site defaults to the 113 presets with recorded 90-second holds.
 - **Model settings → Show balance panel** displays live drift, sway and support readings. Both settings default to on during development. Your browser remembers each choice.
 - Drag the background to orbit. Switch to the hand tool to pan. Scroll to zoom. Click a visible structure for its name. Hover over a ranked group to see it through the surrounding tissue.
 - Sliders and joint handles stop at contact. A message identifies the two parts involved. Move away from contact or adjust another joint to continue. A saved pose that fails the current collision check stays in storage and cannot replace the current pose.
